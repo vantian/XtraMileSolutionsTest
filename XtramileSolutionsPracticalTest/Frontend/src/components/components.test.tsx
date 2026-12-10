@@ -99,9 +99,11 @@ function ToastTrigger() {
 }
 
 describe('ToastProvider', () => {
-  it('announces toasts politely and auto-dismisses them by tone', () => {
+  it('announces toasts politely and auto-dismisses them by tone', async () => {
     // Arrange
     vi.useFakeTimers()
+    /** Advances fake time asynchronously so Motion's exit frames and microtasks also run. */
+    const advance = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms))
     try {
       render(
         <ToastProvider>
@@ -114,13 +116,15 @@ describe('ToastProvider', () => {
       act(() => screen.getByRole('button', { name: 'success' }).click())
       act(() => screen.getByRole('button', { name: 'error' }).click())
 
-      // Assert: both visible; success leaves after 4 s, error stays until 7 s.
+      // Assert: both visible; success leaves after 4 s (+ a short exit), error stays until 7 s.
       expect(region).toHaveAttribute('aria-live', 'polite')
       expect(region).toHaveTextContent('Note saved')
-      act(() => vi.advanceTimersByTime(4000))
+      await advance(3900)
+      expect(region).toHaveTextContent('Note saved')
+      await advance(300)
       expect(region).not.toHaveTextContent('Note saved')
       expect(region).toHaveTextContent('Save failed')
-      act(() => vi.advanceTimersByTime(3000))
+      await advance(3000)
       expect(region).not.toHaveTextContent('Save failed')
     } finally {
       vi.useRealTimers()

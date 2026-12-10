@@ -232,6 +232,40 @@ Companion to `docs/PRD.md` (v1.3) and `AGENTS.md`. Phases run one at a time. A p
 
 **Acceptance:** lint, tests and build pass, with a manual check at mobile and desktop widths.
 
+**Status:** Done in code and tests. The manual check at mobile and desktop widths is still outstanding; see the end of the evidence.
+
+**Evidence (2026-12-10)**
+- **Themes:** `features/weather/theme.ts` `resolveWeatherTheme` applies these rules in order:
+  - no data → default;
+  - `isDaytime === false` → night;
+  - Clear → sunny;
+  - Rain, Drizzle or Thunderstorm → rainy;
+  - Clouds, Snow or atmospheric conditions → cloudy;
+  - anything else → default.
+  `useWeatherTheme` keeps the previous theme while a new city loads, so the background doesn't flash, and resets to default when the selection is cleared. It does this by adjusting state during render, not in an effect.
+- **Backdrop:** `WeatherBackdrop` cross-fades the `.weather-bg-*` gradient layers over 700 ms (opacity only). It adds a few ambient elements, all animated with transform or opacity: a sun glow, 3 clouds, 24 rain streaks or 30 stars. Their positions are deterministic, so renders stay pure. The backdrop is decorative (`aria-hidden`, `pointer-events: none`). All palettes are dark enough for the light text colour.
+- **Motion:**
+  - `WeatherIcon` idles: the sun spins slowly, the other icons float.
+  - The temperature value slides when it changes (`AnimatePresence popLayout`).
+  - Metric cards appear staggered, 50 ms apart.
+  - Panel state changes use an enter-only `FadeIn` (250 ms). There is no exit wait, so content never waits on an animation.
+  - A newly saved note slides in, with `layout` reflow of the list.
+  - Toasts rise in and fade out.
+  - Buttons scale to 97 % on press (CSS).
+  - Standard transitions are 150–300 ms (`styles/motion.ts`); the theme cross-fade is 700 ms.
+- **Reduced motion:**
+  - `App` wraps everything in `MotionConfig reducedMotion="user"`. Components read `useReducedMotionConfig()`, which is the MotionConfig-aware form of `useReducedMotion`, and drop decorative loops entirely.
+  - The CSS `prefers-reduced-motion` rule also neutralizes CSS transitions and keyframes.
+- **Responsive:** mobile-first single column. From `lg`, weather and notes sit side by side (3 : 2). The temperature text is larger on bigger screens, and the metric grid goes from 2 to 3 columns.
+- **Tests:** `pnpm test` gives 9 files and 83 passed, 0 failed.
+  - `theme.test.ts` covers the resolver (13 cases).
+  - `motion.test.tsx` covers each theme's ambient elements and the fallback, plus `MotionConfig reducedMotion="always"`, which drops all ambient elements but keeps the theme.
+  - `App.reducedMotion.test.tsx` stubs the OS `matchMedia` and checks that the whole app runs in reduced mode. A mutation check confirmed it: changing `reducedMotion` to `"never"` makes this test fail.
+  - `DashboardPage.test.tsx` checks the theme follows the cloudy, rainy and night cities, is kept while the next city loads, and resets on country change.
+  - The test setup sets `MotionGlobalConfig.skipAnimations = true`, so tests check final state, not timing. The toast auto-dismiss test advances fake timers asynchronously so exit animations complete.
+- **Lint/build:** `pnpm lint` reports 0 problems. `pnpm build` succeeds: main JS 412.5 kB (138.6 kB gzip) plus small chunks Motion loads lazily, CSS includes all 5 theme layers and the reduced-motion rule. Motion accounts for most of the growth; `LazyMotion` could trim it if size becomes a concern.
+- **Not done:** viewing the app in a real browser at mobile and desktop widths. No browser automation was used.
+
 ## Phase 10 — Docker and Compose
 
 **Tasks:** `Backend/Dockerfile` and `.dockerignore`; `Frontend/Dockerfile`, `.dockerignore` and `nginx.conf`; root `compose.yaml`, following AGENTS.md §12. Health check: the backend uses a probe that does not need curl (e.g. a small `dotnet` health probe or a documented external check); the frontend uses Nginx `wget` if present in the image, otherwise a documented check.
@@ -241,6 +275,31 @@ Companion to `docs/PRD.md` (v1.3) and `AGENTS.md`. Phases run one at a time. A p
 - `docker run` smoke tests pass: `/health`, SPA fallback, hashed asset cache headers, a 404 for a missing asset.
 - `docker compose up --build` works on ports 5080 and 3000, and a created note is retrievable.
 - If Docker is unavailable, report it.
+
+**Status:** Done.
+
+**Evidence (2026-12-10)** (Docker 29.7.2; Docker Desktop was started for this phase)
+- **Images:**
+  - `Backend/Dockerfile`: `sdk:11.0.101` build → `aspnet:11.0.1` runtime. It runs as the non-root `app` user (uid 1654), `ASPNETCORE_HTTP_PORTS=8080`, and the entrypoint is `dotnet WeatherExplorer.Api.dll`.
+  - `Frontend/Dockerfile`: `node:24.13-alpine` with `pnpm@11.8.0` and `pnpm install --frozen-lockfile`, then `nginxinc/nginx-unprivileged:1.29-alpine` (uid 101) on port 8080. There is no Node in the runtime image.
+  - Both build independently from their own context. The images are 498 MB (API) and 82.3 MB (web).
+- **Health checks:**
+  - API: the runtime image has no curl or wget, so bash `/dev/tcp` requests `GET /health` and expects 200.
+  - Web: busybox `wget` against the Nginx-served `/healthz`.
+  - Both containers reached `healthy`.
+- **Secrets:**
+  - The API image env holds no key (`docker inspect`). The key is passed only at run time: Compose maps `OPENWEATHERMAP_API_KEY` to `OpenWeatherMap__ApiKey`.
+  - The root `.env` is gitignored.
+  - `VITE_API_BASE_URL` is an optional build argument. When it is empty it is unset, so `.env.production` applies. Verified: a build with no argument embeds the placeholder, and a build with the argument embeds `http://localhost:5080`.
+- **`docker run` smoke tests** (API on :15080, web on :13000):
+  - API: `/health` returns 200 "Healthy". `/api/countries` returns 200 with `Access-Control-Allow-Origin: http://localhost:3000`. Weather with no key returns 503 ProblemDetails. `/openapi/v1.json` returns 404, because OpenAPI is Development only.
+  - Web: `/` and the deep route `/city/bogor` return 200 with the app shell and `Cache-Control: no-cache`. The hashed `/assets/index-*.js` returns 200 with `public, max-age=31536000, immutable` and gzip. A missing `/assets/…js` returns 404 with no long cache. A missing `/nope.png` returns 404. `/healthz` returns 200. `nginx -t` passes.
+- **Bug found and fixed:** at first, assets were served with `no-cache`, because the "files with an extension" regex location beat the `/assets/` prefix. The fix is `location ^~ /assets/`, with `Cache-Control` sent only on success (no `always`), so a 404 is never cached for a year.
+- **Compose:**
+  - `docker compose config` is valid. `docker compose up --build --wait` brought the backend up healthy before the frontend (`depends_on: service_healthy`), on ports `5080:8080` and `3000:8080`.
+  - From the :3000 origin: preflight returned 204 with GET,POST allowed. The POST note returned 201 with a relative `Location` (exposed to the browser). GET on that `Location` returned 200 with the same note, and the filtered list included it.
+  - After `docker compose restart backend`, the notes list was `[]`. That confirms the documented ephemeral SQLite limitation.
+  - `docker compose down` removed everything.
 
 ## Phase 11 — Firebase Hosting
 

@@ -1,0 +1,11 @@
+# Dependencies and build output are recreated inside the image.
+node_modules/
+dist/
+coverage/
+.firebase/
+# Local-only overrides may hold values meant for one machine; committed .env files are public config.
+.env.local
+.env.*.local
+*.log
+Dockerfile
+.dockerignore

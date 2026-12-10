@@ -53,11 +53,11 @@ Maps every requirement from the original assessment PDF (`docs/Practical Test .N
 | E1 | `GET /api/weather/notes` (filtered) and `GET /api/weather/notes/{id}` | FR-08 | 3–5 | Handler tests + `WeatherNoteEndpointsTests` | Done (Phase 6) |
 | E2 | Validation/ProblemDetails status mapping | FR-09 | 3, 5 | `ProblemAssert` across all endpoint tests (400/404/405/415/500/502/503/504) | Done (Phase 6) |
 | E3 | Manual `.http` files | FR-11 | 5 | `Http/Countries.http`, `Weather.http`, `WeatherNotes.http`, `Cors.http` | Done (Phase 5) |
-| E4 | Animated dashboard, responsive, themes, reduced motion | FR-13–17 | 9 | RTL tests + manual | Pending |
+| E4 | Animated dashboard, responsive, themes, reduced motion | FR-13–17 | 9 | `theme.test.ts`, `motion.test.tsx`, `App.reducedMotion.test.tsx` (OS preference via matchMedia, mutation-checked), theme flow in `DashboardPage.test.tsx`; manual viewport check pending | Done (Phase 9; manual check pending) |
 | E5 | Firebase Hosting config and scripts | FR-18, FR-23, FR-24 | 11 | Config + validator | Pending |
 | E6 | Configurable API URL / env modes / HTTPS | FR-19–21 | 7 | `apiUrl.test.ts`, `environment.test.ts` (HTTPS-or-loopback, normalization, timeout range, aggregated errors); `.env`, `.env.development`, `.env.production`, `.env.example`; `ConfigurationError` screen | Done (Phase 7) |
-| E7 | SPA routing | FR-22 | 10–11 | Nginx/Firebase checks | Pending |
+| E7 | SPA routing | FR-22 | 10–11 | Nginx: deep route `/city/bogor` → app shell (200, no-cache); missing asset/file → 404 (Phase 10). Firebase rewrite: Phase 11 | In progress (Nginx done) |
 | E8 | CORS policy and tests | FR-21, FR-25 | 5–6 | `CorsTests` (7 allowed origins, denied/look-alike, method/header limits, errors 400/404/500/503, Location exposed, override) | Done (Phase 6) |
-| E9 | Independent Dockerfiles | FR-26 | 10 | Image builds | Pending |
-| E10 | Docker Compose | FR-27 | 10 | `docker compose up` smoke | Pending |
-| E11 | CountriesNow provider, Motion, Lucide, frontend tests | §2 | 4, 8–9 | CountriesNow: Phase 4 tests; Lucide icons and frontend tests (61) in Phase 8; Motion pending Phase 9 | In progress |
+| E9 | Independent Dockerfiles | FR-26 | 10 | `docker build ./Backend` and `docker build ./Frontend` both succeed; non-root (uid 1654 / 101); health checks healthy; `docker run` smoke checks (health, CORS, 503 without key, SPA fallback, immutable assets, 404s) | Done (Phase 10) |
+| E10 | Docker Compose | FR-27 | 10 | `docker compose up --build --wait` on 5080/3000; preflight + POST 201 + GET by `Location` from origin :3000; restart shows ephemeral data; `down` clean | Done (Phase 10) |
+| E11 | CountriesNow provider, Motion, Lucide, frontend tests | §2 | 4, 8–9 | CountriesNow: Phase 4 tests; Lucide icons throughout; Motion for React (backdrop, icon, panels, metrics, notes, toasts); 83 offline frontend tests | Done (Phase 9) |

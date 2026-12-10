@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react'
 import { LocationPicker } from '../features/locations/components/LocationPicker.tsx'
 import type { SelectedLocation } from '../features/locations/types.ts'
+import { WeatherBackdrop } from '../features/weather/components/WeatherBackdrop.tsx'
 import { WeatherPanel } from '../features/weather/components/WeatherPanel.tsx'
-import { useWeather } from '../features/weather/hooks.ts'
+import { useWeather, useWeatherTheme } from '../features/weather/hooks.ts'
 import { WeatherNotesPanel } from '../features/weather-notes/components/WeatherNotesPanel.tsx'
 
 /**
@@ -10,7 +11,9 @@ import { WeatherNotesPanel } from '../features/weather-notes/components/WeatherN
  *
  * Flow: country → city → weather + notes. Changing the country clears the city, which sets the location to `null`:
  * the weather request is aborted and the notes panel unmounts, so no data from the previous country can remain.
- * Choosing a city loads weather and notes in parallel.
+ * Choosing a city loads weather and notes in parallel; the loaded weather also selects the page theme.
+ *
+ * Layout is mobile-first: one column; from `lg` the weather and notes sit side by side (3 : 2).
  */
 export function DashboardPage() {
   const [countryCode, setCountryCode] = useState('')
@@ -21,6 +24,7 @@ export function DashboardPage() {
     [countryCode, cityName],
   )
   const weather = useWeather(location)
+  const theme = useWeatherTheme(weather)
 
   const handleCountryChange = (code: string) => {
     setCountryCode(code)
@@ -29,9 +33,18 @@ export function DashboardPage() {
 
   return (
     <>
+      <WeatherBackdrop theme={theme} />
       <LocationPicker countryCode={countryCode} cityName={cityName} onCountryChange={handleCountryChange} onCityChange={setCityName} />
-      <WeatherPanel weather={weather} />
-      {location !== null && <WeatherNotesPanel key={`${location.countryCode}/${location.cityName}`} location={location} />}
+      <div className="grid items-start gap-4 sm:gap-6 lg:grid-cols-5">
+        <div className={location === null ? 'lg:col-span-5' : 'lg:col-span-3'}>
+          <WeatherPanel weather={weather} theme={theme} />
+        </div>
+        {location !== null && (
+          <div className="lg:col-span-2">
+            <WeatherNotesPanel key={`${location.countryCode}/${location.cityName}`} location={location} />
+          </div>
+        )}
+      </div>
     </>
   )
 }

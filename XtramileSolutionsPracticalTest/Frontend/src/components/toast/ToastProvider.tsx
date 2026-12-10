@@ -1,5 +1,7 @@
 import { CircleAlert, CircleCheck, Info, X } from 'lucide-react'
+import { AnimatePresence, motion } from 'motion/react'
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { durations, easeStandard } from '../../styles/motion.ts'
 import { ToastContext, type Toast, type ToastApi, type ToastTone } from './toastContext.ts'
 
 /** How long each tone stays on screen; errors linger longer so they can be read. */
@@ -17,6 +19,8 @@ const toneStyles: Record<ToastTone, { icon: ReactNode; className: string }> = {
  * Accessibility: the region is an `aria-live="polite"` status landmark, so messages are announced without stealing
  * focus; every toast has an explicit dismiss button. Timers are tracked and cleared on dismiss/unmount to avoid
  * state updates after the provider is gone.
+ *
+ * Animation: toasts rise in and fade out (200–250 ms, transform/opacity); neighbours reflow smoothly via `layout`.
  */
 export function ToastProvider({ children }: { readonly children: ReactNode }) {
   const [toasts, setToasts] = useState<readonly Toast[]>([])
@@ -66,9 +70,15 @@ export function ToastProvider({ children }: { readonly children: ReactNode }) {
         aria-label="Notifications"
         className="pointer-events-none fixed inset-x-0 bottom-0 z-50 flex flex-col items-center gap-2 p-4 sm:items-end"
       >
-        {toasts.map((toast) => (
-          <div
+        <AnimatePresence initial={false}>
+          {toasts.map((toast) => (
+          <motion.div
             key={toast.id}
+            layout
+            initial={{ opacity: 0, y: 16, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 8, transition: { duration: durations.fast } }}
+            transition={{ duration: durations.standard, ease: easeStandard }}
             className={`glass-panel pointer-events-auto flex w-full max-w-sm items-start gap-3 border px-4 py-3 ${toneStyles[toast.tone].className}`}
           >
             {toneStyles[toast.tone].icon}
@@ -81,8 +91,9 @@ export function ToastProvider({ children }: { readonly children: ReactNode }) {
             >
               <X aria-hidden="true" className="size-4" />
             </button>
-          </div>
-        ))}
+          </motion.div>
+          ))}
+        </AnimatePresence>
       </div>
     </ToastContext.Provider>
   )

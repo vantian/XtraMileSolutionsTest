@@ -1,7 +1,7 @@
 /*
  * Global styles and design tokens (Tailwind CSS v4, configured in CSS — there is no tailwind.config.js).
  * Tokens defined in @theme become utilities (e.g. --color-surface → bg-surface) and CSS variables, so components and
- * Motion animations share one source of truth. Weather themes (Phase 9) only swap the background variables.
+ * Motion animations share one source of truth. Weather themes are the .weather-bg-* gradient layers below.
  */
 @import 'tailwindcss';
 
@@ -23,9 +23,20 @@
   --color-success: #34d399;
   --color-danger: #fb7185;
 
-  /* Weather theme backgrounds (Phase 9 selects one via data-theme on the root element). */
+  /*
+   * Weather theme backgrounds (used by WeatherBackdrop). Every palette is kept dark enough for the light ink colour
+   * to stay readable (WCAG AA) through the translucent glass panels.
+   */
   --color-sky-default-from: #0f172a;
   --color-sky-default-to: #1e3a5f;
+  --color-sky-sunny-from: #075985;
+  --color-sky-sunny-to: #0e7490;
+  --color-sky-cloudy-from: #1e293b;
+  --color-sky-cloudy-to: #475569;
+  --color-sky-rainy-from: #0f172a;
+  --color-sky-rainy-to: #134e4a;
+  --color-sky-night-from: #020617;
+  --color-sky-night-to: #1e1b4b;
 
   --radius-panel: 1.25rem;
   --shadow-panel: 0 10px 30px -12px rgb(2 6 23 / 0.55);
@@ -41,6 +52,27 @@
   border-radius: var(--radius-panel);
   box-shadow: var(--shadow-panel);
   backdrop-filter: blur(16px) saturate(140%);
+}
+
+/* Gradient layer per weather theme; WeatherBackdrop cross-fades between them (opacity only). */
+.weather-bg-default {
+  background: linear-gradient(160deg, var(--color-sky-default-from), var(--color-sky-default-to));
+}
+.weather-bg-sunny {
+  background:
+    radial-gradient(circle at 85% 10%, rgb(251 191 36 / 0.35), transparent 45%),
+    linear-gradient(160deg, var(--color-sky-sunny-from), var(--color-sky-sunny-to));
+}
+.weather-bg-cloudy {
+  background: linear-gradient(160deg, var(--color-sky-cloudy-from), var(--color-sky-cloudy-to));
+}
+.weather-bg-rainy {
+  background: linear-gradient(170deg, var(--color-sky-rainy-from), var(--color-sky-rainy-to));
+}
+.weather-bg-night {
+  background:
+    radial-gradient(circle at 80% 15%, rgb(199 210 254 / 0.15), transparent 35%),
+    linear-gradient(170deg, var(--color-sky-night-from), var(--color-sky-night-to));
 }
 
 @layer base {
@@ -71,7 +103,8 @@
 
 /*
  * Reduced motion: users who ask the OS for less motion get near-instant CSS transitions/animations.
- * Motion for React honours the same preference through MotionConfig (Phase 9); nothing depends on animation.
+ * Motion for React honours the same preference through MotionConfig reducedMotion="user" (App.tsx); nothing depends
+ * on animation.
  */
 @media (prefers-reduced-motion: reduce) {
   *,

@@ -25,3 +25,7 @@ Thumbs.db
 
 # Local-only environment overrides (committed .env* files hold public, non-secret config only)
 .env.*.local
+# Root .env is read by Docker Compose and may hold OPENWEATHERMAP_API_KEY: never commit it.
+/.env
+
+.fake

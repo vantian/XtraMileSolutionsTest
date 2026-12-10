@@ -354,3 +354,51 @@ describe('Weather notes', () => {
     expect(await screen.findByText('No notes yet')).toBeInTheDocument()
   })
 })
+
+describe('Weather themes', () => {
+  /** The page backdrop exposes the active theme in `data-theme`. */
+  const currentTheme = () => document.querySelector('[data-theme]')?.getAttribute('data-theme')
+
+  it('starts with the fallback theme and follows the loaded weather', async () => {
+    // Arrange: Bogor is cloudy by day, Jakarta is rainy, Boston is at night.
+    startBackend((key, request) => {
+      const country = String(request.params?.['countryCode'])
+      if (key === 'GET /api/weather/Jakarta') return { status: 200, data: weatherFor('Jakarta', country, { skyCondition: 'Rain' }) }
+      if (key === 'GET /api/weather/Boston') return { status: 200, data: weatherFor('Boston', country, { skyCondition: 'Clear', isDaytime: false }) }
+      return undefined
+    })
+    renderPage()
+    expect(currentTheme()).toBe('default')
+
+    // Act + Assert: each loaded city switches the theme.
+    await chooseLocation('Indonesia', 'Bogor')
+    await waitFor(() => expect(currentTheme()).toBe('cloudy'))
+
+    await userEvent.selectOptions(screen.getByLabelText('City'), 'Jakarta')
+    await waitFor(() => expect(currentTheme()).toBe('rainy'))
+
+    await chooseLocation('United States', 'Boston')
+    await waitFor(() => expect(currentTheme()).toBe('night'))
+  })
+
+  it('keeps the current theme while the next city loads, and resets when the selection is cleared', async () => {
+    // Arrange: Jakarta never answers.
+    startBackend((key) => (key === 'GET /api/weather/Jakarta' ? { hang: true } : undefined))
+    renderPage()
+    await chooseLocation('Indonesia', 'Bogor')
+    await waitFor(() => expect(currentTheme()).toBe('cloudy'))
+
+    // Act: pick a city that is still loading.
+    await userEvent.selectOptions(screen.getByLabelText('City'), 'Jakarta')
+
+    // Assert: no flash back to the fallback while loading.
+    expect(screen.getByText('Loading weather…')).toBeInTheDocument()
+    expect(currentTheme()).toBe('cloudy')
+
+    // Act: change country (clears the city).
+    await userEvent.selectOptions(screen.getByLabelText('Country'), 'United States')
+
+    // Assert
+    await waitFor(() => expect(currentTheme()).toBe('default'))
+  })
+})
