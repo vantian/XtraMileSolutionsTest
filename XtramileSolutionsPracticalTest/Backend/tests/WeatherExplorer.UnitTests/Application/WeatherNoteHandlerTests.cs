@@ -1,9 +1,9 @@
 using NSubstitute;
-using WeatherExplorer.Api.Application.Common.Exceptions;
-using WeatherExplorer.Api.Application.Modules.WeatherNotes.Commands;
-using WeatherExplorer.Api.Application.Modules.WeatherNotes.Queries;
-using WeatherExplorer.Api.Application.Modules.WeatherNotes.Repositories;
-using WeatherExplorer.Api.Domain.Entities;
+using WeatherExplorer.Application.Common.Exceptions;
+using WeatherExplorer.Application.Modules.WeatherNotes.Commands;
+using WeatherExplorer.Application.Modules.WeatherNotes.Queries;
+using WeatherExplorer.Application.Modules.WeatherNotes.Repositories;
+using WeatherExplorer.Domain.Entities;
 
 namespace WeatherExplorer.UnitTests.Application;
 

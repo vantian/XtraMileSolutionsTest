@@ -1,6 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
-using WeatherExplorer.Api.Application.Common.Exceptions;
+using WeatherExplorer.Application.Common.Exceptions;
 using WeatherExplorer.IntegrationTests.Infrastructure;
 
 namespace WeatherExplorer.IntegrationTests;

@@ -1,13 +1,13 @@
 using Mediator;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
-using WeatherExplorer.Api.Application.Modules.Weather.Dtos;
-using WeatherExplorer.Api.Application.Modules.Weather.Queries;
-using WeatherExplorer.Api.Application.Modules.WeatherNotes.Commands;
-using WeatherExplorer.Api.Application.Modules.WeatherNotes.Dtos;
-using WeatherExplorer.Api.Application.Modules.WeatherNotes.Queries;
+using WeatherExplorer.Application.Modules.Weather.Dtos;
+using WeatherExplorer.Application.Modules.Weather.Queries;
+using WeatherExplorer.Application.Modules.WeatherNotes.Commands;
+using WeatherExplorer.Application.Modules.WeatherNotes.Dtos;
+using WeatherExplorer.Application.Modules.WeatherNotes.Queries;
 
-namespace WeatherExplorer.Api.Presentation.Endpoints;
+namespace WeatherExplorer.Api.Endpoints;
 
 /// <summary>
 /// Weather and weather-note endpoints (FR-03, FR-06–FR-08). The literal <c>/weather/notes</c> segment takes routing

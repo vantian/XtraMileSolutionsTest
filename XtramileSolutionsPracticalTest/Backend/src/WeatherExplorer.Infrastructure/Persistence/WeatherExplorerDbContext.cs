@@ -1,8 +1,8 @@
 using Microsoft.EntityFrameworkCore;
-using WeatherExplorer.Api.Domain.Entities;
-using WeatherExplorer.Api.Infrastructure.Persistence.Configurations;
+using WeatherExplorer.Domain.Entities;
+using WeatherExplorer.Infrastructure.Persistence.Configurations;
 
-namespace WeatherExplorer.Api.Infrastructure.Persistence;
+namespace WeatherExplorer.Infrastructure.Persistence;
 
 /// <summary>
 /// EF Core unit of work over the SQLite in-memory database. Registered <b>scoped</b> (one per HTTP request);

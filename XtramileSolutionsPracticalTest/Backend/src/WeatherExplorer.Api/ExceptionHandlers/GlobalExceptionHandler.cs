@@ -2,9 +2,9 @@ using System.Text.Json;
 using FluentValidation;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
-using WeatherExplorer.Api.Application.Common.Exceptions;
+using WeatherExplorer.Application.Common.Exceptions;
 
-namespace WeatherExplorer.Api.Presentation.ExceptionHandlers;
+namespace WeatherExplorer.Api.ExceptionHandlers;
 
 /// <summary>
 /// Single place that turns exceptions into RFC 9457 ProblemDetails responses (PRD §6):

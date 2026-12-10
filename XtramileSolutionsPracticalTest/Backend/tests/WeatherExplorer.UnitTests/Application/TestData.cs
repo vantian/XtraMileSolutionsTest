@@ -1,7 +1,7 @@
 using NSubstitute;
-using WeatherExplorer.Api.Application.Modules.Countries.Dtos;
-using WeatherExplorer.Api.Application.Modules.Countries.Services;
-using WeatherExplorer.Api.Application.Modules.Weather.Services;
+using WeatherExplorer.Application.Modules.Countries.Dtos;
+using WeatherExplorer.Application.Modules.Countries.Services;
+using WeatherExplorer.Application.Modules.Weather.Services;
 
 namespace WeatherExplorer.UnitTests.Application;
 

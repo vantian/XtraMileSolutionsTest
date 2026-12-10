@@ -1,4 +1,4 @@
-namespace WeatherExplorer.Api.Application.Modules.Cities.Dtos;
+namespace WeatherExplorer.Application.Modules.Cities.Dtos;
 
 /// <summary>City as returned by <c>GET /api/countries/{countryCode}/cities</c>, e.g. <c>{"name":"Bogor","countryCode":"ID"}</c>.</summary>
 /// <param name="Name">City display name.</param>

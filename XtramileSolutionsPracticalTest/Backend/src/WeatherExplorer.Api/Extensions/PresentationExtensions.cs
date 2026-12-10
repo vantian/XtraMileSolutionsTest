@@ -1,11 +1,11 @@
 using System.Diagnostics;
 using Microsoft.Extensions.Options;
 using Scalar.AspNetCore;
-using WeatherExplorer.Api.Presentation.Endpoints;
-using WeatherExplorer.Api.Presentation.ExceptionHandlers;
-using WeatherExplorer.Api.Presentation.Options;
+using WeatherExplorer.Api.Endpoints;
+using WeatherExplorer.Api.ExceptionHandlers;
+using WeatherExplorer.Api.Options;
 
-namespace WeatherExplorer.Api.Presentation.Extensions;
+namespace WeatherExplorer.Api.Extensions;
 
 /// <summary>Registers and wires the HTTP layer so <c>Program.cs</c> stays a thin composition root.</summary>
 public static class PresentationExtensions

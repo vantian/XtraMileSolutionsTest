@@ -1,5 +1,32 @@
 import { describe, expect, it } from 'vitest'
-import { checkApiBaseUrl, isLoopbackHost, isPlaceholderApiUrl } from './apiUrl.ts'
+import { checkApiBaseUrl, checkDeployApiUrl, isLoopbackHost, isPlaceholderApiUrl } from './apiUrl.ts'
+
+describe('checkDeployApiUrl', () => {
+  it('accepts a public HTTPS URL and normalizes it', () => {
+    expect(checkDeployApiUrl('https://weather-api.onrender.com/')).toEqual({ ok: true, url: 'https://weather-api.onrender.com' })
+  })
+
+  it.each([
+    [undefined, 'not set'],
+    ['https://your-backend-api.example.com', 'placeholder'],
+    ['http://weather-api.onrender.com', 'HTTPS'],
+    ['http://localhost:5080', 'localhost'],
+    ['https://localhost:5080', 'localhost'],
+    ['https://api.example.org', 'placeholder'],
+  ])('rejects %s', (raw, reason) => {
+    // Act
+    const result = checkDeployApiUrl(raw)
+
+    // Assert
+    expect(result.ok).toBe(false)
+    expect(result.ok ? [] : result.problems.join(' ')).toContain(reason)
+  })
+
+  it('reports loopback and non-HTTPS together for http://localhost', () => {
+    const result = checkDeployApiUrl('http://localhost:5080')
+    expect(result.ok ? [] : result.problems).toHaveLength(2)
+  })
+})
 
 describe('checkApiBaseUrl', () => {
   it.each([

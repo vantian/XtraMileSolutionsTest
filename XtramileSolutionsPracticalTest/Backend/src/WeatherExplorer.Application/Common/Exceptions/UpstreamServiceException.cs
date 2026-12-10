@@ -1,4 +1,4 @@
-namespace WeatherExplorer.Api.Application.Common.Exceptions;
+namespace WeatherExplorer.Application.Common.Exceptions;
 
 /// <summary>
 /// Classifies why an external provider call failed, so Presentation can choose the HTTP status

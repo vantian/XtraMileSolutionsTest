@@ -4,14 +4,20 @@
   MediatR and Microsoft.EntityFrameworkCore.InMemory are intentionally absent (see AGENTS.md).
 -->
 <Project>
-  <ItemGroup Label="API">
+  <ItemGroup Label="Application">
     <PackageVersion Include="Mediator.Abstractions" Version="3.0.2" />
     <PackageVersion Include="Mediator.SourceGenerator" Version="3.0.2" />
     <PackageVersion Include="FluentValidation" Version="12.2.0" />
     <PackageVersion Include="FluentValidation.DependencyInjectionExtensions" Version="12.2.0" />
+  </ItemGroup>
+  <ItemGroup Label="Infrastructure">
     <PackageVersion Include="Microsoft.EntityFrameworkCore.Sqlite" Version="11.0.1" />
-    <PackageVersion Include="Microsoft.AspNetCore.OpenApi" Version="11.0.1" />
     <PackageVersion Include="Microsoft.Extensions.Http.Resilience" Version="11.1.0" />
+    <!-- Supplied implicitly by the ASP.NET Core shared framework before the split; class libraries reference it. -->
+    <PackageVersion Include="Microsoft.Extensions.Options.DataAnnotations" Version="11.0.1" />
+  </ItemGroup>
+  <ItemGroup Label="Api">
+    <PackageVersion Include="Microsoft.AspNetCore.OpenApi" Version="11.0.1" />
     <PackageVersion Include="Scalar.AspNetCore" Version="3.4.4" />
   </ItemGroup>
   <ItemGroup Label="Tests">

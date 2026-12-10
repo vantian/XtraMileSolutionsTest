@@ -1,4 +1,4 @@
-namespace WeatherExplorer.Api.Domain.Services;
+namespace WeatherExplorer.Domain.Services;
 
 /// <summary>
 /// Converts provider wind speed (miles per hour under imperial units) to kilometres per hour for the API response.

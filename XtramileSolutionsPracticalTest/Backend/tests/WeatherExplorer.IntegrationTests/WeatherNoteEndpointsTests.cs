@@ -3,7 +3,7 @@ using System.Net.Http.Json;
 using System.Text;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using WeatherExplorer.Api.Infrastructure.Persistence;
+using WeatherExplorer.Infrastructure.Persistence;
 using WeatherExplorer.IntegrationTests.Infrastructure;
 
 namespace WeatherExplorer.IntegrationTests;

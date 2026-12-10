@@ -1,5 +1,5 @@
-using WeatherExplorer.Api.Domain.Entities;
-using WeatherExplorer.Api.Domain.ValueObjects;
+using WeatherExplorer.Domain.Entities;
+using WeatherExplorer.Domain.ValueObjects;
 
 namespace WeatherExplorer.UnitTests.Domain;
 

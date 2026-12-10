@@ -1,8 +1,8 @@
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
-using WeatherExplorer.Api.Application.Modules.WeatherNotes.Commands;
-using WeatherExplorer.Api.Domain.Entities;
-using WeatherExplorer.Api.Infrastructure.Repositories;
+using WeatherExplorer.Application.Modules.WeatherNotes.Commands;
+using WeatherExplorer.Domain.Entities;
+using WeatherExplorer.Infrastructure.Repositories;
 using WeatherExplorer.UnitTests.Application;
 
 namespace WeatherExplorer.UnitTests.Infrastructure;

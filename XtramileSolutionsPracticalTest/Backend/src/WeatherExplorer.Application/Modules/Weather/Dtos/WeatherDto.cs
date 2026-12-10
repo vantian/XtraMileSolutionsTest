@@ -1,4 +1,4 @@
-namespace WeatherExplorer.Api.Application.Modules.Weather.Dtos;
+namespace WeatherExplorer.Application.Modules.Weather.Dtos;
 
 /// <summary>
 /// Response of <c>GET /api/weather/{cityName}?countryCode=</c>, covering every metric the assessment requires (§2 Payload).

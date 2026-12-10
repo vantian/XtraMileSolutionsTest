@@ -1,12 +1,12 @@
 using FluentValidation;
 using Mediator;
-using WeatherExplorer.Api.Application.Common.Validation;
-using WeatherExplorer.Api.Application.Modules.WeatherNotes.Dtos;
-using WeatherExplorer.Api.Application.Modules.WeatherNotes.Repositories;
-using WeatherExplorer.Api.Domain.Entities;
-using WeatherExplorer.Api.Domain.ValueObjects;
+using WeatherExplorer.Application.Common.Validation;
+using WeatherExplorer.Application.Modules.WeatherNotes.Dtos;
+using WeatherExplorer.Application.Modules.WeatherNotes.Repositories;
+using WeatherExplorer.Domain.Entities;
+using WeatherExplorer.Domain.ValueObjects;
 
-namespace WeatherExplorer.Api.Application.Modules.WeatherNotes.Queries;
+namespace WeatherExplorer.Application.Modules.WeatherNotes.Queries;
 
 /// <summary>Query behind <c>GET /api/weather/notes?countryCode=&amp;cityName=</c> (FR-08). Both filters are optional.</summary>
 /// <param name="CountryCode">Optional ISO alpha-2 filter.</param>

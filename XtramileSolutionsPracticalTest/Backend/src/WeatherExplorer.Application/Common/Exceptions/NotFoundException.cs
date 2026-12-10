@@ -1,4 +1,4 @@
-namespace WeatherExplorer.Api.Application.Common.Exceptions;
+namespace WeatherExplorer.Application.Common.Exceptions;
 
 /// <summary>
 /// Raised by handlers when a requested resource (country, weather location or note) does not exist.

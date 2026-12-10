@@ -1,15 +1,15 @@
 using FluentValidation;
 using Mediator;
-using WeatherExplorer.Api.Application.Common.Exceptions;
-using WeatherExplorer.Api.Application.Common.Validation;
-using WeatherExplorer.Api.Application.Modules.Countries.Services;
-using WeatherExplorer.Api.Application.Modules.Weather.Dtos;
-using WeatherExplorer.Api.Application.Modules.Weather.Services;
-using WeatherExplorer.Api.Domain.Entities;
-using WeatherExplorer.Api.Domain.Services;
-using WeatherExplorer.Api.Domain.ValueObjects;
+using WeatherExplorer.Application.Common.Exceptions;
+using WeatherExplorer.Application.Common.Validation;
+using WeatherExplorer.Application.Modules.Countries.Services;
+using WeatherExplorer.Application.Modules.Weather.Dtos;
+using WeatherExplorer.Application.Modules.Weather.Services;
+using WeatherExplorer.Domain.Entities;
+using WeatherExplorer.Domain.Services;
+using WeatherExplorer.Domain.ValueObjects;
 
-namespace WeatherExplorer.Api.Application.Modules.Weather.Queries;
+namespace WeatherExplorer.Application.Modules.Weather.Queries;
 
 /// <summary>
 /// Query behind <c>GET /api/weather/{cityName}?countryCode=</c> (FR-03/FR-05).

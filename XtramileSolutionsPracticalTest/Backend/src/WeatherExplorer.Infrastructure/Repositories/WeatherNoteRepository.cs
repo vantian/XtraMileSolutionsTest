@@ -1,9 +1,9 @@
 using Microsoft.EntityFrameworkCore;
-using WeatherExplorer.Api.Application.Modules.WeatherNotes.Repositories;
-using WeatherExplorer.Api.Domain.Entities;
-using WeatherExplorer.Api.Infrastructure.Persistence;
+using WeatherExplorer.Application.Modules.WeatherNotes.Repositories;
+using WeatherExplorer.Domain.Entities;
+using WeatherExplorer.Infrastructure.Persistence;
 
-namespace WeatherExplorer.Api.Infrastructure.Repositories;
+namespace WeatherExplorer.Infrastructure.Repositories;
 
 /// <summary>
 /// EF Core implementation of <see cref="IWeatherNoteRepository"/>.

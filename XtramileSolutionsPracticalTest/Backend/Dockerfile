@@ -18,6 +18,10 @@ FROM mcr.microsoft.com/dotnet/sdk:11.0.101 AS build
 WORKDIR /src
 
 COPY global.json Directory.Build.props Directory.Packages.props ./
+# One project per Clean Architecture layer; the Api project references the other three transitively.
+COPY src/WeatherExplorer.Domain/WeatherExplorer.Domain.csproj src/WeatherExplorer.Domain/
+COPY src/WeatherExplorer.Application/WeatherExplorer.Application.csproj src/WeatherExplorer.Application/
+COPY src/WeatherExplorer.Infrastructure/WeatherExplorer.Infrastructure.csproj src/WeatherExplorer.Infrastructure/
 COPY src/WeatherExplorer.Api/WeatherExplorer.Api.csproj src/WeatherExplorer.Api/
 RUN dotnet restore src/WeatherExplorer.Api/WeatherExplorer.Api.csproj
 

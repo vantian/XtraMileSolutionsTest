@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 
-namespace WeatherExplorer.Api.Infrastructure.Persistence;
+namespace WeatherExplorer.Infrastructure.Persistence;
 
 /// <summary>Creates the in-memory schema once at startup.</summary>
 public static class DatabaseInitializer

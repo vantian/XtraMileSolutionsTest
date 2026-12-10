@@ -42,13 +42,13 @@ WeatherExplorer/
 │   ├── global.json
 │   ├── Dockerfile
 │   ├── .dockerignore
+│   ├── src/WeatherExplorer.Domain/{Entities,ValueObjects,Services}/
+│   ├── src/WeatherExplorer.Application/
+│   │   ├── Common/{Behaviors,Exceptions,Validation}/
+│   │   └── Modules/{Countries,Cities,Weather,WeatherNotes}/
+│   ├── src/WeatherExplorer.Infrastructure/{Persistence,Repositories,Services,Options}/
 │   ├── src/WeatherExplorer.Api/
-│   │   ├── Domain/{Entities,ValueObjects,Services}/
-│   │   ├── Application/
-│   │   │   ├── Common/{Behaviors,Exceptions}/
-│   │   │   └── Modules/{Countries,Cities,Weather,WeatherNotes}/
-│   │   ├── Infrastructure/{Persistence,Repositories,Services,Options}/
-│   │   ├── Presentation/{Endpoints,Extensions,ExceptionHandlers,Options}/
+│   │   ├── {Endpoints,Extensions,ExceptionHandlers,Options}/
 │   │   ├── Http/{Countries,Weather,WeatherNotes,Cors}.http
 │   │   ├── Program.cs
 │   │   ├── appsettings.json
@@ -77,7 +77,7 @@ WeatherExplorer/
 └── .gitignore
 ```
 
-Backend uses one application project with folder-based separation plus separate test projects. Domain has no external framework dependencies. Application depends on Domain and owns interfaces, commands, queries, handlers, validators and DTOs. Infrastructure implements Application interfaces and may depend on Domain. Presentation depends on Application and references Infrastructure only for composition. Program.cs remains a thin composition root. Do not expose IQueryable or EF entities through API contracts. Organize feature modules into Commands, Queries, Dtos, Services/Repositories as needed. Enforce boundaries via reviews and preferably architecture tests.
+Backend uses one project per layer (Domain, Application, Infrastructure, Api) plus separate test projects; project references point inward only. Domain has no external framework dependencies. Application depends on Domain and owns interfaces, commands, queries, handlers, validators and DTOs. Infrastructure implements Application interfaces and may depend on Domain. Presentation depends on Application and references Infrastructure only for composition. Program.cs remains a thin composition root. Do not expose IQueryable or EF entities through API contracts. Organize feature modules into Commands, Queries, Dtos, Services/Repositories as needed. Enforce boundaries via reviews and preferably architecture tests.
 
 ## 4. Functional requirements and API contracts
 
@@ -224,7 +224,7 @@ Open decisions: Firebase project ID, production API URL/provider, site availabil
 | ID | Decision | Rationale | Impact |
 |---|---|---|---|
 | D-01 | Mediator.SourceGenerator replaces MediatR | Free, source-generated, the same CQRS request/handler/pipeline shape | Assessor acceptance pending; documented in the README; it is not the same library |
-| D-02 | Clean Architecture terminology for the assessment's Onion Architecture | Same inward dependency rule; folder-based layers as the assessment allows | The README maps Onion layers to folders |
+| D-02 | Clean Architecture terminology for the assessment's Onion Architecture | Same inward dependency rule; one project per layer (originally folders; split into projects after Phase 12 at the owner's request) | The README maps Onion layers to projects |
 | D-03 | `GET /api/weather/{cityName}` requires `?countryCode=` | City names are ambiguous across countries; OpenWeatherMap uses `q=city,country` | The route path matches the assessment; the extra query parameter is a deviation |
 | D-04 | SQLite in-memory (relational) instead of the EF Core InMemory provider | The assessment allows "In-Memory or SQLite"; relational behaviour and constraints are enforced | Data is ephemeral; single replica |
 | D-05 | The Firebase deploy script is run as `pnpm run deploy` | `pnpm deploy` is a built-in pnpm command and would not run the package.json script | The README and docs use `pnpm run deploy` |
@@ -237,3 +237,6 @@ Open decisions: Firebase project ID, production API URL/provider, site availabil
 | D-12 | The literal `/api/weather/notes` route takes precedence over `/api/weather/{cityName}` | This is standard ASP.NET Core routing precedence | A city literally named "notes" cannot be queried; this is accepted |
 | D-13 | CORS allows methods GET and POST, request headers Content-Type and Accept, and exposes `Location` | Least privilege for the endpoints that exist | Add methods or headers only when the API needs them |
 | D-14 | Frontend linting uses oxlint (react, typescript, jsx-a11y, vitest plugins; `--deny-warnings`) instead of ESLint | The current Vite React-TS template ships oxlint; it is fast and supports TypeScript 7, where typescript-eslint support was uncertain | Switch to ESLint if a reviewer requires it; the `pnpm lint` script name stays the same |
+| D-15 | Firebase project ID assumed to be `vantian-xtramile-demo` (the same as the site ID) in `.firebaserc` | The PRD names only the site/target; Firebase's default site normally shares the project ID | Change `projects.default` and the `targets` key in `Frontend/.firebaserc` if the project ID differs |
+| D-16 | `firebase-tools` pinned to 15.38.1, not the newest 15.39.0; firebase-tools install scripts (`re2`, `protobufjs`) are denied in `pnpm-workspace.yaml` | 15.39.0 was released the same day and fails pnpm's minimum-release-age safety gate; the denied scripts are optional (`re2` falls back to JavaScript RegExp) | Upgrade after the release-age window passes; allow a build only if the CLI needs it |
+| D-17 | The Firebase SPA rewrite uses `regex: ^/[^.]*$` instead of `source: **` | Matches the Nginx behaviour: client routes get the app shell, while missing files (e.g. `/assets/old.js`) return a real 404 instead of HTML with status 200 | Routes containing a dot would 404; none exist |

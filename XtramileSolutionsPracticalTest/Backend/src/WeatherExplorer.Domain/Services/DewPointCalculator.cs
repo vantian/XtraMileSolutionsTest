@@ -1,4 +1,4 @@
-namespace WeatherExplorer.Api.Domain.Services;
+namespace WeatherExplorer.Domain.Services;
 
 /// <summary>
 /// Estimates dew point from air temperature and relative humidity with the Magnus approximation.

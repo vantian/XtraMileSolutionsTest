@@ -19,6 +19,10 @@
 
 
   <ItemGroup>
+    <!-- Every layer is referenced: unit tests cover each one, and the architecture tests inspect all four assemblies. -->
+    <ProjectReference Include="..\..\src\WeatherExplorer.Domain\WeatherExplorer.Domain.csproj" />
+    <ProjectReference Include="..\..\src\WeatherExplorer.Application\WeatherExplorer.Application.csproj" />
+    <ProjectReference Include="..\..\src\WeatherExplorer.Infrastructure\WeatherExplorer.Infrastructure.csproj" />
     <ProjectReference Include="..\..\src\WeatherExplorer.Api\WeatherExplorer.Api.csproj" />
   </ItemGroup>
 </Project>

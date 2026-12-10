@@ -1,8 +1,8 @@
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using WeatherExplorer.Api.Application.Common.Behaviors;
+using WeatherExplorer.Application.Common.Behaviors;
 
-namespace WeatherExplorer.Api.Application;
+namespace WeatherExplorer.Application;
 
 /// <summary>Registers the Application layer: Mediator (source-generated), the validation pipeline, validators and the clock.</summary>
 public static class DependencyInjection

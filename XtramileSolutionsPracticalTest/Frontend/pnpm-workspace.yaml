@@ -1,0 +1,9 @@
+# pnpm settings for this package.
+#
+# allowBuilds: third-party install scripts are denied explicitly (pnpm 11 fails the install when a decision is
+# missing). Both come from firebase-tools (deploy tooling only, never shipped to the browser):
+#   - re2: optional native regex binding used by superstatic; it falls back to JavaScript RegExp without it.
+#   - protobufjs: its postinstall script is not needed to run the CLI.
+allowBuilds:
+  protobufjs: false
+  re2: false

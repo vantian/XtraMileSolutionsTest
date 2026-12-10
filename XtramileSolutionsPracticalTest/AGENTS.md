@@ -21,16 +21,16 @@ compose.yaml, AGENTS.md, CLAUDE.md, README.md, .editorconfig, .gitignore at root
 
 Backend and Frontend must each build and containerize independently (build contexts `./Backend` and `./Frontend`).
 
-## 3. Backend architecture (Clean/Onion, folder-based)
+## 3. Backend architecture (Clean/Onion, one project per layer)
 
-Single project `Backend/src/WeatherExplorer.Api` with folder layers; dependencies point inward only.
+Four projects under `Backend/src/`, one per layer; project references point inward only, so the compiler enforces the boundaries.
 
-| Layer | Folder | Owns | May depend on |
+| Layer | Project / folders | Owns | May depend on |
 |---|---|---|---|
-| Domain | `Domain/{Entities,ValueObjects,Services}` | `WeatherNote`, temperature/wind/dew-point calculations, domain rules | nothing (no framework/NuGet references) |
-| Application | `Application/Common/{Behaviors,Exceptions}`, `Application/Modules/{Countries,Cities,Weather,WeatherNotes}` | commands, queries, handlers, DTOs, validators, interfaces (`ICountryService`, `IWeatherService`, `IWeatherNoteRepository`) | Domain |
-| Infrastructure | `Infrastructure/{Persistence,Repositories,Services,Options}` | EF Core DbContext + `IEntityTypeConfiguration`, repositories, typed HttpClients, SQLite keeper connection | Application, Domain |
-| Presentation | `Presentation/{Endpoints,Extensions,ExceptionHandlers,Options}` | Minimal API endpoint registration, ProblemDetails, CORS, OpenAPI/Scalar, composition | Application; Infrastructure only for DI composition |
+| Domain | `WeatherExplorer.Domain`: `{Entities,ValueObjects,Services}` | `WeatherNote`, temperature/wind/dew-point calculations, domain rules | nothing (no framework/NuGet references) |
+| Application | `WeatherExplorer.Application`: `Common/{Behaviors,Exceptions,Validation}`, `Modules/{Countries,Cities,Weather,WeatherNotes}` | commands, queries, handlers, DTOs, validators, interfaces (`ICountryService`, `IWeatherService`, `IWeatherNoteRepository`) | Domain |
+| Infrastructure | `WeatherExplorer.Infrastructure`: `{Persistence,Repositories,Services,Options}` | EF Core DbContext + `IEntityTypeConfiguration`, repositories, typed HttpClients, SQLite keeper connection | Application, Domain |
+| Presentation | `WeatherExplorer.Api`: `{Endpoints,Extensions,ExceptionHandlers,Options}` | Minimal API endpoint registration, ProblemDetails, CORS, OpenAPI/Scalar, composition | Application; Infrastructure only for DI composition |
 
 Rules:
 - `Program.cs` is a thin composition root calling extension methods.

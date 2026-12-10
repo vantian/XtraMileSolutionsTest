@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace WeatherExplorer.Api.Infrastructure.Options;
+namespace WeatherExplorer.Infrastructure.Options;
 
 /// <summary>
 /// <c>Database</c> configuration section. The default is a named, shared-cache in-memory SQLite database:

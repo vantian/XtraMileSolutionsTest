@@ -6,10 +6,10 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
-using WeatherExplorer.Api.Application.Common.Exceptions;
-using WeatherExplorer.Api.Application.Modules.Countries.Dtos;
-using WeatherExplorer.Api.Application.Modules.Countries.Services;
-using WeatherExplorer.Api.Application.Modules.Weather.Services;
+using WeatherExplorer.Application.Common.Exceptions;
+using WeatherExplorer.Application.Modules.Countries.Dtos;
+using WeatherExplorer.Application.Modules.Countries.Services;
+using WeatherExplorer.Application.Modules.Weather.Services;
 
 namespace WeatherExplorer.IntegrationTests.Infrastructure;
 

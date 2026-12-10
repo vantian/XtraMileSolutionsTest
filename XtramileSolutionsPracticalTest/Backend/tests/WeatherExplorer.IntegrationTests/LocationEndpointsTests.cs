@@ -1,5 +1,5 @@
 using System.Net;
-using WeatherExplorer.Api.Application.Common.Exceptions;
+using WeatherExplorer.Application.Common.Exceptions;
 using WeatherExplorer.IntegrationTests.Infrastructure;
 
 namespace WeatherExplorer.IntegrationTests;

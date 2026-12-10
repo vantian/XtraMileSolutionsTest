@@ -1,4 +1,4 @@
-namespace WeatherExplorer.Api.Domain.Services;
+namespace WeatherExplorer.Domain.Services;
 
 /// <summary>
 /// Converts provider temperatures (OpenWeatherMap is queried with imperial units) from Fahrenheit to Celsius.

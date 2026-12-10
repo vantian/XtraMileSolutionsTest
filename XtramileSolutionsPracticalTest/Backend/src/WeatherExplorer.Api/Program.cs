@@ -1,7 +1,7 @@
-using WeatherExplorer.Api.Application;
-using WeatherExplorer.Api.Infrastructure;
-using WeatherExplorer.Api.Infrastructure.Persistence;
-using WeatherExplorer.Api.Presentation.Extensions;
+using WeatherExplorer.Application;
+using WeatherExplorer.Infrastructure;
+using WeatherExplorer.Infrastructure.Persistence;
+using WeatherExplorer.Api.Extensions;
 
 // Composition root: registers each layer, creates the in-memory schema, then builds the HTTP pipeline.
 // Layer details live in their own DependencyInjection/extension classes to keep this file declarative.

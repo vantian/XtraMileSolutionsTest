@@ -1,4 +1,4 @@
-namespace WeatherExplorer.Api.Application.Modules.Weather.Services;
+namespace WeatherExplorer.Application.Modules.Weather.Services;
 
 /// <summary>
 /// Current-weather provider abstraction required by the assessment (§2: "behind an IWeatherService abstraction").

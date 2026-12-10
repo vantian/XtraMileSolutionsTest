@@ -312,6 +312,31 @@ Companion to `docs/PRD.md` (v1.3) and `AGENTS.md`. Phases run one at a time. A p
 
 **Acceptance:** the configuration validates (`firebase hosting:channel` and deploy run **only** with explicit approval), and the validator rejects bad URLs.
 
+**Status:** Done. Nothing was deployed and no Firebase resources were created.
+
+**Evidence (2026-12-10)**
+- **Files:**
+  - `Frontend/firebase.json`: target `vantian-xtramile-demo`, public `dist`, regex rewrite `^/[^.]*$` → `/index.html`, `no-cache` plus security headers for `**`, and `immutable` for `/assets/**`.
+  - `Frontend/.firebaserc`: default project plus the target mapping. The project ID is an assumption (PRD D-15).
+  - `firebase-tools@15.38.1`: an exact-pinned dev dependency (D-16). `pnpm-workspace.yaml` denies the `re2`/`protobufjs` install scripts, so `pnpm install --frozen-lockfile` passes locally and in Docker. The Dockerfile now copies that file as well, and the web image rebuilt successfully.
+  - Scripts: `validate:deploy-env`, `deploy` (validate → build → `firebase deploy --only hosting:vantian-xtramile-demo`) and `serve:firebase`. The README documents `pnpm run deploy`.
+- **Validator:** `scripts/validate-deploy-env.ts` runs directly on Node 24. It uses Vite's `loadEnv('production')` and `checkDeployApiUrl` in `src/config/apiUrl.ts`. The `scripts/` folder is type-checked through `tsconfig.node.json`. Real runs:
+  - the committed `.env.production` placeholder → exit 1 ("placeholder");
+  - `http://weather-api.onrender.com` → exit 1 (HTTPS);
+  - `http://localhost:5080` → exit 1 (localhost and HTTPS);
+  - `https://weather-api.onrender.com/` → exit 0, normalized.
+  Because the committed placeholder fails, an accidental `pnpm run deploy` stops before building or deploying.
+- **Tests:** `pnpm test` gives 9 files and 91 passed (8 new `checkDeployApiUrl` cases). `pnpm lint` reports 0 problems, and `pnpm typecheck` and `pnpm build` pass.
+- **Config check:** the Hosting emulator ran from firebase-tools 15.38.1. It ran locally only, with no login and no deploy. It found an expired local Firebase login; its read-only site lookup failed harmlessly.
+  - On Windows the emulator applied no header rules. The cause is superstatic's `glob-slasher`, which turns `/assets/**` into `\assets\**` on Windows, so the rules never match. I reproduced it in isolation. It's a tooling bug, not a config error, and is documented in the README.
+  - Run instead in a Linux container (`node:24.13-alpine`, same firebase-tools version, copied hosting config with only an emulator host block added):
+    - `/` and `/city/bogor` → 200, app shell, `no-cache` plus security headers;
+    - `/assets/index-*.js` → `public, max-age=31536000, immutable`;
+    - `/assets/missing…js` → 404; `/nope.png` → 404;
+    - `/favicon.svg` → 200, `no-cache`.
+  - With the earlier glob rewrite `**`, a missing root file returned the shell with 200. That is why the regex rewrite was chosen (D-17).
+- **Not done (needs explicit approval):** creating the Firebase project/site, `firebase hosting:channel:deploy` and `pnpm run deploy`. A public HTTPS backend URL is also still needed.
+
 ## Phase 12 — QA and delivery
 
 **Tasks:**
@@ -323,7 +348,65 @@ Companion to `docs/PRD.md` (v1.3) and `AGENTS.md`. Phases run one at a time. A p
 
 **Acceptance:** the PRD Definition of Done is met, apart from items that are explicitly pending.
 
+**Status:** Done. The explicitly pending items are listed at the end.
+
+**Evidence (2026-12-10)**
+- **Gates:**
+  - Backend: `dotnet build` (0 warnings, 0 errors) and `dotnet test` (224 passed, 0 failed).
+  - Frontend: `pnpm install --frozen-lockfile`, `pnpm lint` (0 problems), `pnpm test` (9 files, 91 passed), `pnpm build`.
+- **Connectivity matrix:** the local API ran on :5080, and I sent a preflight `POST /api/weather/notes` and a `GET /api/countries` from each origin.
+  - Allowed, with ACAO echoed on both requests: Vite dev http and https 5173, preview 4173, Firebase emulator 5000, Docker 3000, Firebase web.app and firebaseapp.com.
+  - Denied (no ACAO): an unlisted origin and a look-alike subdomain.
+  - No `Access-Control-Allow-Credentials` header is ever sent.
+  - Docker and Compose were checked from origin 3000 in Phase 10, and Firebase routing in Phase 11.
+- **Servers:**
+  - `pnpm dev` on 5173 serves the app, with `localhost:5080` from `.env.development`.
+  - `pnpm preview` on 4173 serves the app and deep routes. The bundle embeds `localhost:5080` when built with `VITE_API_BASE_URL=http://localhost:5080`; the default production build embeds the placeholder, which the README documents.
+- **Process hygiene:** three Node processes left over from earlier smoke tests were found and stopped: the Phase 8 dev server and two Phase 11 emulators. Stopping a background task had killed the `pnpm` wrapper but not its `node` child. No project processes or ports remain in use.
+- **README:**
+  - It now covers: architecture (Onion ↔ Clean mapping, CQRS, the Mediator substitution), the API, EF Core persistence, providers, frontend state management and themes, configuration, `.http` files, tests, SQLite limits, Docker, Compose, Firebase, CORS troubleshooting, required versus enhancements, decisions, pending items and the AI instructions file.
+  - Each factual claim was checked against code or test names, for example `Reads_DoNotTrackEntities`, `Database_RejectsInvalidRows`, `Failures_AreClassifiedWithoutLeakingSecrets`, the absolute-zero `InlineData`, the resilience settings and the Development-only Scalar.
+  - All relative links resolve.
+- **Traceability:** A1–A33 and A35–A37 are Done, A34 is pending a push, and E1–E11 are Done (E4 has a pending manual viewport check; E5's deploy has not been performed).
+
+**Definition of Done check (PRD §12):**
+
+| Item | Status |
+|---|---|
+| Original functional and testing requirements traceable | Done |
+| net11.0 builds | Done |
+| Architecture boundaries and comments reviewed | Done (architecture tests, XML docs required by the build) |
+| No-tracking reads and persisted writes verified | Done |
+| All offline tests pass | Done |
+| Frontend responsive, animated and accessible | Done; the manual viewport check is pending |
+| `.env` configuration works | Done |
+| Both Docker images build and serve | Done |
+| Compose works on the documented ports | Done |
+| Firebase site target and scripts configured | Done |
+| CORS supports all documented origins | Done |
+| README complete | Done |
+| Hosted deployment | Pending until authorized and configured, as the PRD allows |
+
+**Pending items (owner decisions):**
+1. Firebase project ID: assumed `vantian-xtramile-demo` (D-15).
+2. Production API URL and hosting for the backend: a public HTTPS host is needed.
+3. Firebase project and site creation, then `pnpm run deploy`: needs explicit approval and a fresh `firebase login`.
+4. Assessor acceptance of D-01 (Mediator) and D-03 (required `countryCode`).
+5. Push `feature/weather-explorer` to GitHub and open or merge a PR (A34).
+6. A live OpenWeatherMap check (needs a key) and a manual browser check at mobile and desktop widths.
+
 ---
+
+## Post-delivery — Split backend layers into projects
+
+Owner request after Phase 12: one csproj per Clean Architecture layer instead of folders in one project.
+
+- Moved with `git mv` into `src/WeatherExplorer.Domain`, `.Application`, `.Infrastructure` and `.Api` (the `Presentation/` folder is flattened into the Api project). Namespaces follow the projects.
+- References: Domain → none; Application → Domain; Infrastructure → Application, Domain; Api → Application, Infrastructure. Packages are scoped per project in `Directory.Packages.props`.
+- `LayerDependencyTests` rewritten to check assembly references, project-reference direction, namespace dependencies and `IQueryable`/`DbContext` confinement.
+- `Backend/Dockerfile` copies all four csproj files before restore.
+
+Evidence (2026-12-10): `dotnet build` 0 warnings / 0 errors; `dotnet test` 229 passed, 0 failed (167 unit, 62 integration); `docker build ./Backend` succeeded; the container answered `/health` 200, `POST /api/weather/notes` 201 with `Location`, and `GET /api/weather/notes` 200 with the created note, running as non-root user 1654.
 
 ## Cross-cutting risks
 

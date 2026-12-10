@@ -1,7 +1,7 @@
 using NSubstitute;
-using WeatherExplorer.Api.Application.Common.Exceptions;
-using WeatherExplorer.Api.Application.Modules.Weather.Queries;
-using WeatherExplorer.Api.Application.Modules.Weather.Services;
+using WeatherExplorer.Application.Common.Exceptions;
+using WeatherExplorer.Application.Modules.Weather.Queries;
+using WeatherExplorer.Application.Modules.Weather.Services;
 
 namespace WeatherExplorer.UnitTests.Application;
 

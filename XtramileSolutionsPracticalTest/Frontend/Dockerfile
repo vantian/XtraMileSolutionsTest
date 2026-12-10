@@ -18,7 +18,8 @@ WORKDIR /app
 
 RUN npm install --global pnpm@11.8.0 && pnpm --version
 
-COPY package.json pnpm-lock.yaml ./
+# pnpm-workspace.yaml carries the install-script decisions (allowBuilds) that a frozen install requires.
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN pnpm install --frozen-lockfile
 
 COPY . .

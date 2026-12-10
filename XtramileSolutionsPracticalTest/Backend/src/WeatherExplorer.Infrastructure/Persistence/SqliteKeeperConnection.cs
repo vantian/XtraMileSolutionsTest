@@ -1,8 +1,8 @@
 using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.Options;
-using WeatherExplorer.Api.Infrastructure.Options;
+using WeatherExplorer.Infrastructure.Options;
 
-namespace WeatherExplorer.Api.Infrastructure.Persistence;
+namespace WeatherExplorer.Infrastructure.Persistence;
 
 /// <summary>
 /// Keeps the in-memory SQLite database alive for the application's lifetime.

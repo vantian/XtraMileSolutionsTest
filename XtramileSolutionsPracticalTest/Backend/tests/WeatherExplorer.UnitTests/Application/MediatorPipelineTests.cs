@@ -2,12 +2,12 @@ using FluentValidation;
 using Mediator;
 using Microsoft.Extensions.DependencyInjection;
 using NSubstitute;
-using WeatherExplorer.Api.Application;
-using WeatherExplorer.Api.Application.Common.Behaviors;
-using WeatherExplorer.Api.Application.Modules.Cities.Queries;
-using WeatherExplorer.Api.Application.Modules.Countries.Services;
-using WeatherExplorer.Api.Application.Modules.Weather.Services;
-using WeatherExplorer.Api.Application.Modules.WeatherNotes.Repositories;
+using WeatherExplorer.Application;
+using WeatherExplorer.Application.Common.Behaviors;
+using WeatherExplorer.Application.Modules.Cities.Queries;
+using WeatherExplorer.Application.Modules.Countries.Services;
+using WeatherExplorer.Application.Modules.Weather.Services;
+using WeatherExplorer.Application.Modules.WeatherNotes.Repositories;
 
 namespace WeatherExplorer.UnitTests.Application;
 
@@ -73,7 +73,7 @@ public sealed class MediatorPipelineTests : IDisposable
         first.RuleFor(q => q.CountryCode).Must(_ => false).WithMessage("first");
         var second = new InlineValidator<GetCitiesQuery>();
         second.RuleFor(q => q.CountryCode).Must(_ => false).WithMessage("second");
-        var behavior = new ValidationBehavior<GetCitiesQuery, IReadOnlyList<WeatherExplorer.Api.Application.Modules.Cities.Dtos.CityDto>>([first, second]);
+        var behavior = new ValidationBehavior<GetCitiesQuery, IReadOnlyList<WeatherExplorer.Application.Modules.Cities.Dtos.CityDto>>([first, second]);
         var nextCalled = false;
 
         // Act
@@ -82,7 +82,7 @@ public sealed class MediatorPipelineTests : IDisposable
             (_, _) =>
             {
                 nextCalled = true;
-                return ValueTask.FromResult<IReadOnlyList<WeatherExplorer.Api.Application.Modules.Cities.Dtos.CityDto>>([]);
+                return ValueTask.FromResult<IReadOnlyList<WeatherExplorer.Application.Modules.Cities.Dtos.CityDto>>([]);
             },
             TestContext.Current.CancellationToken).AsTask());
 

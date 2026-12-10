@@ -1,6 +1,6 @@
-using WeatherExplorer.Api.Domain.ValueObjects;
+using WeatherExplorer.Domain.ValueObjects;
 
-namespace WeatherExplorer.Api.Domain.Entities;
+namespace WeatherExplorer.Domain.Entities;
 
 /// <summary>
 /// A user-authored note about the weather at a specific city. This is the only persisted aggregate.

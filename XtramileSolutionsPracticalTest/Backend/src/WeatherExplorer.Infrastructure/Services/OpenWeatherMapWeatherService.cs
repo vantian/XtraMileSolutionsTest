@@ -4,12 +4,12 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.Extensions.Options;
-using WeatherExplorer.Api.Application.Common.Exceptions;
-using WeatherExplorer.Api.Application.Modules.Weather.Services;
-using WeatherExplorer.Api.Domain.Services;
-using WeatherExplorer.Api.Infrastructure.Options;
+using WeatherExplorer.Application.Common.Exceptions;
+using WeatherExplorer.Application.Modules.Weather.Services;
+using WeatherExplorer.Domain.Services;
+using WeatherExplorer.Infrastructure.Options;
 
-namespace WeatherExplorer.Api.Infrastructure.Services;
+namespace WeatherExplorer.Infrastructure.Services;
 
 /// <summary>
 /// <see cref="IWeatherService"/> backed by OpenWeatherMap Current Weather

@@ -1,13 +1,13 @@
 using FluentValidation;
 using Mediator;
-using WeatherExplorer.Api.Application.Common.Validation;
-using WeatherExplorer.Api.Application.Modules.Countries.Services;
-using WeatherExplorer.Api.Application.Modules.WeatherNotes.Dtos;
-using WeatherExplorer.Api.Application.Modules.WeatherNotes.Repositories;
-using WeatherExplorer.Api.Domain.Entities;
-using WeatherExplorer.Api.Domain.ValueObjects;
+using WeatherExplorer.Application.Common.Validation;
+using WeatherExplorer.Application.Modules.Countries.Services;
+using WeatherExplorer.Application.Modules.WeatherNotes.Dtos;
+using WeatherExplorer.Application.Modules.WeatherNotes.Repositories;
+using WeatherExplorer.Domain.Entities;
+using WeatherExplorer.Domain.ValueObjects;
 
-namespace WeatherExplorer.Api.Application.Modules.WeatherNotes.Commands;
+namespace WeatherExplorer.Application.Modules.WeatherNotes.Commands;
 
 /// <summary>Command behind <c>POST /api/weather/notes</c> (FR-06/FR-07). Server assigns ID and timestamp.</summary>
 /// <param name="CountryCode">ISO alpha-2 code; case-insensitive.</param>

@@ -1,6 +1,6 @@
-using WeatherExplorer.Api.Domain.Entities;
+using WeatherExplorer.Domain.Entities;
 
-namespace WeatherExplorer.Api.Application.Modules.WeatherNotes.Dtos;
+namespace WeatherExplorer.Application.Modules.WeatherNotes.Dtos;
 
 /// <summary>A persisted weather note as returned by the notes endpoints. Never exposes the EF entity itself.</summary>
 /// <param name="Id">Server-generated identifier.</param>

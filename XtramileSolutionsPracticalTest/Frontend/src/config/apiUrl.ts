@@ -58,6 +58,28 @@ export function checkApiBaseUrl(raw: string | undefined): ApiUrlCheck {
 }
 
 /**
+ * Extra rules for a public deployment (Firebase Hosting), on top of {@link checkApiBaseUrl}: the API must be a real,
+ * publicly reachable HTTPS URL — not loopback (a visitor's own machine) and not the committed placeholder.
+ * Returns the normalized URL or the reasons it is unacceptable.
+ */
+export function checkDeployApiUrl(raw: string | undefined): { readonly ok: true; readonly url: string } | { readonly ok: false; readonly problems: readonly string[] } {
+  const base = checkApiBaseUrl(raw)
+  if (!base.ok) return { ok: false, problems: [base.reason] }
+
+  const problems: string[] = []
+  if (base.isLoopback) {
+    problems.push(`VITE_API_BASE_URL "${base.url}" points to localhost; visitors of the hosted site cannot reach it.`)
+  }
+  if (!base.url.startsWith('https://')) {
+    problems.push('VITE_API_BASE_URL must use HTTPS for a hosted deployment.')
+  }
+  if (isPlaceholderApiUrl(base.url)) {
+    problems.push(`VITE_API_BASE_URL "${base.url}" is a placeholder; set the real public backend URL.`)
+  }
+  return problems.length === 0 ? { ok: true, url: base.url } : { ok: false, problems }
+}
+
+/**
  * Detects the committed placeholder (`https://your-backend-api.example.com`) and other reserved example domains,
  * so a deployment cannot ship a bundle that points nowhere.
  */

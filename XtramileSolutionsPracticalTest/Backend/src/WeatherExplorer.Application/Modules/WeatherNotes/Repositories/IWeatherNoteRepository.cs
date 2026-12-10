@@ -1,6 +1,6 @@
-using WeatherExplorer.Api.Domain.Entities;
+using WeatherExplorer.Domain.Entities;
 
-namespace WeatherExplorer.Api.Application.Modules.WeatherNotes.Repositories;
+namespace WeatherExplorer.Application.Modules.WeatherNotes.Repositories;
 
 /// <summary>
 /// Purpose-specific persistence contract for weather notes (deliberately not a generic repository).

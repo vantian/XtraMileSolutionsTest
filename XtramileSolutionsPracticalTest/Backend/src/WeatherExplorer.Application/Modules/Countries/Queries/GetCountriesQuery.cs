@@ -1,9 +1,9 @@
 using Mediator;
-using WeatherExplorer.Api.Application.Modules.Countries.Dtos;
-using WeatherExplorer.Api.Application.Modules.Countries.Services;
-using WeatherExplorer.Api.Domain.ValueObjects;
+using WeatherExplorer.Application.Modules.Countries.Dtos;
+using WeatherExplorer.Application.Modules.Countries.Services;
+using WeatherExplorer.Domain.ValueObjects;
 
-namespace WeatherExplorer.Api.Application.Modules.Countries.Queries;
+namespace WeatherExplorer.Application.Modules.Countries.Queries;
 
 /// <summary>Query behind <c>GET /api/countries</c> (FR-01).</summary>
 public sealed record GetCountriesQuery : IQuery<IReadOnlyList<CountryDto>>;

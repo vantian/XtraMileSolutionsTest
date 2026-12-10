@@ -1,8 +1,8 @@
 using System.Net;
 using Microsoft.Extensions.Logging.Abstractions;
-using WeatherExplorer.Api.Application.Common.Exceptions;
-using WeatherExplorer.Api.Infrastructure.Options;
-using WeatherExplorer.Api.Infrastructure.Services;
+using WeatherExplorer.Application.Common.Exceptions;
+using WeatherExplorer.Infrastructure.Options;
+using WeatherExplorer.Infrastructure.Services;
 
 namespace WeatherExplorer.UnitTests.Infrastructure;
 

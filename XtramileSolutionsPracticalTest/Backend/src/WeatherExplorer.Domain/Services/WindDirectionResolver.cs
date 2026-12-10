@@ -1,4 +1,4 @@
-namespace WeatherExplorer.Api.Domain.Services;
+namespace WeatherExplorer.Domain.Services;
 
 /// <summary>
 /// Maps a meteorological wind bearing (degrees the wind blows <em>from</em>, clockwise from north)

@@ -1,9 +1,9 @@
 using System.Text.Json;
 using Polly.CircuitBreaker;
 using Polly.Timeout;
-using WeatherExplorer.Api.Application.Common.Exceptions;
+using WeatherExplorer.Application.Common.Exceptions;
 
-namespace WeatherExplorer.Api.Infrastructure.Services;
+namespace WeatherExplorer.Infrastructure.Services;
 
 /// <summary>
 /// Translates transport, resilience and parsing failures of an outbound provider call into

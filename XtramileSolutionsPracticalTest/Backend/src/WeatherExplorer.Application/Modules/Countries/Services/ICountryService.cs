@@ -1,6 +1,6 @@
-using WeatherExplorer.Api.Application.Modules.Countries.Dtos;
+using WeatherExplorer.Application.Modules.Countries.Dtos;
 
-namespace WeatherExplorer.Api.Application.Modules.Countries.Services;
+namespace WeatherExplorer.Application.Modules.Countries.Services;
 
 /// <summary>
 /// Location provider abstraction (countries and their cities). Implemented in Infrastructure

@@ -1,11 +1,11 @@
 using Mediator;
 using Microsoft.AspNetCore.Http.HttpResults;
-using WeatherExplorer.Api.Application.Modules.Cities.Dtos;
-using WeatherExplorer.Api.Application.Modules.Cities.Queries;
-using WeatherExplorer.Api.Application.Modules.Countries.Dtos;
-using WeatherExplorer.Api.Application.Modules.Countries.Queries;
+using WeatherExplorer.Application.Modules.Cities.Dtos;
+using WeatherExplorer.Application.Modules.Cities.Queries;
+using WeatherExplorer.Application.Modules.Countries.Dtos;
+using WeatherExplorer.Application.Modules.Countries.Queries;
 
-namespace WeatherExplorer.Api.Presentation.Endpoints;
+namespace WeatherExplorer.Api.Endpoints;
 
 /// <summary>
 /// Location endpoints (FR-01, FR-02). Endpoints are thin: bind the route, send a Mediator request, return a typed result.

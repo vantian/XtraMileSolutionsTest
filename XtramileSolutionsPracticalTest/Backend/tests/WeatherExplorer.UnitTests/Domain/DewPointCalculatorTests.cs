@@ -1,4 +1,4 @@
-using WeatherExplorer.Api.Domain.Services;
+using WeatherExplorer.Domain.Services;
 
 namespace WeatherExplorer.UnitTests.Domain;
 

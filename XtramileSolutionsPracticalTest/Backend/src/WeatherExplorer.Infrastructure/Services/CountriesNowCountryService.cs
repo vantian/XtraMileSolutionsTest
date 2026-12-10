@@ -2,11 +2,11 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Options;
-using WeatherExplorer.Api.Application.Modules.Countries.Dtos;
-using WeatherExplorer.Api.Application.Modules.Countries.Services;
-using WeatherExplorer.Api.Infrastructure.Options;
+using WeatherExplorer.Application.Modules.Countries.Dtos;
+using WeatherExplorer.Application.Modules.Countries.Services;
+using WeatherExplorer.Infrastructure.Options;
 
-namespace WeatherExplorer.Api.Infrastructure.Services;
+namespace WeatherExplorer.Infrastructure.Services;
 
 /// <summary>
 /// <see cref="ICountryService"/> backed by CountriesNow (<c>GET api/v0.1/countries</c>; contract verified manually on 2026-12-10).

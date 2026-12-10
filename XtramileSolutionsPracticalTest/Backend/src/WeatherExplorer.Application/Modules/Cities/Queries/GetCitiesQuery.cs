@@ -1,12 +1,12 @@
 using FluentValidation;
 using Mediator;
-using WeatherExplorer.Api.Application.Common.Exceptions;
-using WeatherExplorer.Api.Application.Common.Validation;
-using WeatherExplorer.Api.Application.Modules.Cities.Dtos;
-using WeatherExplorer.Api.Application.Modules.Countries.Services;
-using WeatherExplorer.Api.Domain.ValueObjects;
+using WeatherExplorer.Application.Common.Exceptions;
+using WeatherExplorer.Application.Common.Validation;
+using WeatherExplorer.Application.Modules.Cities.Dtos;
+using WeatherExplorer.Application.Modules.Countries.Services;
+using WeatherExplorer.Domain.ValueObjects;
 
-namespace WeatherExplorer.Api.Application.Modules.Cities.Queries;
+namespace WeatherExplorer.Application.Modules.Cities.Queries;
 
 /// <summary>Query behind <c>GET /api/countries/{countryCode}/cities</c> (FR-02).</summary>
 /// <param name="CountryCode">ISO alpha-2 code from the route; case-insensitive.</param>

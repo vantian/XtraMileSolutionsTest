@@ -1,9 +1,9 @@
 using NSubstitute;
-using WeatherExplorer.Api.Application.Common.Exceptions;
-using WeatherExplorer.Api.Application.Modules.Cities.Queries;
-using WeatherExplorer.Api.Application.Modules.Countries.Dtos;
-using WeatherExplorer.Api.Application.Modules.Countries.Queries;
-using WeatherExplorer.Api.Application.Modules.Countries.Services;
+using WeatherExplorer.Application.Common.Exceptions;
+using WeatherExplorer.Application.Modules.Cities.Queries;
+using WeatherExplorer.Application.Modules.Countries.Dtos;
+using WeatherExplorer.Application.Modules.Countries.Queries;
+using WeatherExplorer.Application.Modules.Countries.Services;
 
 namespace WeatherExplorer.UnitTests.Application;
 

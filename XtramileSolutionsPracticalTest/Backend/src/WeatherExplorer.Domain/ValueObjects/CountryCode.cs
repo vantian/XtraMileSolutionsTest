@@ -1,4 +1,4 @@
-namespace WeatherExplorer.Api.Domain.ValueObjects;
+namespace WeatherExplorer.Domain.ValueObjects;
 
 /// <summary>
 /// ISO 3166-1 alpha-2 country code (for example <c>ID</c>), normalized to uppercase.

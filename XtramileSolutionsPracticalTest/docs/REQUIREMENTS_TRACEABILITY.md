@@ -8,11 +8,11 @@ Maps every requirement from the original assessment PDF (`docs/Practical Test .N
 
 | # | Assessment requirement (PDF §) | PRD ID | Component | Phase | Verification | Status |
 |---|---|---|---|---|---|---|
-| A1 | Onion Architecture, folders allowed (§1) | §3 | Backend folder layers | 1–5 | `LayerDependencyTests` (Domain, Application, Infrastructure, Presentation.Endpoints + `OnlyInfrastructure_UsesQueryablesOrDbContext`) | Done (Phase 5) |
-| A2 | Domain: entities, value objects, rules, zero framework deps (§1) | §3, FR-04 | `Domain/` | 2 | `LayerDependencyTests` (Domain row) | Done (Phase 2) |
-| A3 | Application: CQRS **using MediatR**, requests, handlers, DTOs, FluentValidation, interfaces (§1) | §3, §5 | `Application/` | 3 | `LocationQueryHandlerTests`, `GetWeatherQueryHandlerTests`, `WeatherNoteHandlerTests`, `ValidatorTests`, `MediatorPipelineTests`, `LayerDependencyTests` | Done (Phase 3) — Deviation: Mediator.SourceGenerator, assessor acceptance pending |
-| A4 | Infrastructure: EF Core DbContext, HTTP clients, repositories (§1) | §3, §5 | `Infrastructure/` | 4 | `WeatherNotePersistenceTests`, `CountriesNowCountryServiceTests`, `OpenWeatherMapWeatherServiceTests`, `InfrastructureRegistrationTests` | Done (Phase 4) |
-| A5 | API: thin Web API routing through the mediator pipeline (§1) | §3 | `Presentation/Endpoints` | 5 | `LocationEndpointsTests`, `WeatherEndpointsTests`, `WeatherNoteEndpointsTests` (real pipeline via WebApplicationFactory) | Done (Phase 6) |
+| A1 | Onion Architecture, folders allowed (§1) | §3 | One project per layer (Domain, Application, Infrastructure, Api) | 1–5 | Project references; `LayerDependencyTests` (assembly reference allow-lists, `ProjectReferences_PointInwardOnly`, namespace rules incl. Api.Endpoints, `OnlyInfrastructure_UsesQueryablesOrDbContext`) | Done (Phase 5) |
+| A2 | Domain: entities, value objects, rules, zero framework deps (§1) | §3, FR-04 | `WeatherExplorer.Domain` | 2 | `LayerDependencyTests` (Domain row) | Done (Phase 2) |
+| A3 | Application: CQRS **using MediatR**, requests, handlers, DTOs, FluentValidation, interfaces (§1) | §3, §5 | `WeatherExplorer.Application` | 3 | `LocationQueryHandlerTests`, `GetWeatherQueryHandlerTests`, `WeatherNoteHandlerTests`, `ValidatorTests`, `MediatorPipelineTests`, `LayerDependencyTests` | Done (Phase 3) — Deviation: Mediator.SourceGenerator, assessor acceptance pending |
+| A4 | Infrastructure: EF Core DbContext, HTTP clients, repositories (§1) | §3, §5 | `WeatherExplorer.Infrastructure` | 4 | `WeatherNotePersistenceTests`, `CountriesNowCountryServiceTests`, `OpenWeatherMapWeatherServiceTests`, `InfrastructureRegistrationTests` | Done (Phase 4) |
+| A5 | API: thin Web API routing through the mediator pipeline (§1) | §3 | `WeatherExplorer.Api/Endpoints` | 5 | `LocationEndpointsTests`, `WeatherEndpointsTests`, `WeatherNoteEndpointsTests` (real pipeline via WebApplicationFactory) | Done (Phase 6) |
 | A6 | `GET /api/countries` (§2) | FR-01 | `GetCountriesQuery`, `ICountryService` | 3–5 | `LocationQueryHandlerTests`; `LocationEndpointsTests.GetCountries_ReturnsSortedContract` | Done (Phase 6) |
 | A7 | `GET /api/countries/{countryCode}/cities` (§2) | FR-02 | `GetCitiesQuery` | 3–5 | `LocationQueryHandlerTests`; `LocationEndpointsTests` (200/400/404/502/503/504/500) | Done (Phase 6) |
 | A8 | `GET /api/weather/{cityName}` via a mediator query (§2) | FR-03 | `GetWeatherQuery`, `IWeatherService` | 3–5 | `GetWeatherQueryHandlerTests`; `WeatherEndpointsTests` (real adapter over fake HTTP; live smoke pending an API key) | Done (Phase 6) — Deviation: `?countryCode=` required |
@@ -41,10 +41,10 @@ Maps every requirement from the original assessment PDF (`docs/Practical Test .N
 | A31 | All automated tests run offline (§4) | FR-10 | All tests | 6, 8 | Backend: every `HttpClient` primary handler intercepted (`ProviderHttpHandler` blocks by default); suite also passes with HTTP(S)_PROXY → 127.0.0.1:9. Frontend: the shared Axios instance's adapter is replaced by `src/test/mockApi.ts` in every network test; unknown routes return 404 | Done (Phase 8) |
 | A32 | AI instructions file in the root (§5) | FR-12 | `AGENTS.md`, `CLAUDE.md` | 0 | File present | Done (planning step) |
 | A33 | AI file defines architecture, layer boundaries, CQRS patterns and naming (§5) | FR-12 | `AGENTS.md` §3–§8 | 0 | Review | Done (planning step) |
-| A34 | GitHub repo containing backend, frontend and tests (§6) | §3 | Repository | 1–12 | Repo layout | Pending |
-| A35 | README: Onion Architecture and CQRS decoupling (§6) | §12 | `README.md` | 12 | Review | Pending |
-| A36 | README: setup, build, run and test instructions (§6) | §12 | `README.md` | 12 | Commands verified | Pending |
-| A37 | README: EF Core config, state management, design decisions, AI prompt file (§6) | §12 | `README.md` | 12 | Review | Pending |
+| A34 | GitHub repo containing backend, frontend and tests (§6) | §3 | Repository | 1–12 | `Backend/`, `Frontend/`, both test suites and docs are committed locally on `feature/weather-explorer`; `origin` (github.com/vantian/XtraMileSolutionsTest) has only `main` | Pending (push/merge by the owner) |
+| A35 | README: Onion Architecture and CQRS decoupling (§6) | §12 | `README.md` | 12 | README §Architecture: Onion ring ↔ folder table, dependency rule enforced by architecture tests, thin composition root, CQRS request/handler/pipeline flow, Mediator substitution (D-01) | Done (Phase 12) |
+| A36 | README: setup, build, run and test instructions (§6) | §12 | `README.md` | 12 | README §Quick start, §Testing, §Docker and Compose, §Firebase. Commands executed in Phases 1–12: `dotnet build/test`, `pnpm install --frozen-lockfile/lint/test/typecheck/build`, `pnpm dev/preview`, `docker build/run`, `docker compose up/down` | Done (Phase 12) |
+| A37 | README: EF Core config, state management, design decisions, AI prompt file (§6) | §12 | `README.md` | 12 | README §Persistence (provider, keeper connection, configuration, CHECK constraints, AsNoTracking, limits), §Frontend (state management), §Design decisions, §AI instructions file | Done (Phase 12) |
 
 ## B. Enhancements beyond the assessment minimum
 
@@ -54,9 +54,9 @@ Maps every requirement from the original assessment PDF (`docs/Practical Test .N
 | E2 | Validation/ProblemDetails status mapping | FR-09 | 3, 5 | `ProblemAssert` across all endpoint tests (400/404/405/415/500/502/503/504) | Done (Phase 6) |
 | E3 | Manual `.http` files | FR-11 | 5 | `Http/Countries.http`, `Weather.http`, `WeatherNotes.http`, `Cors.http` | Done (Phase 5) |
 | E4 | Animated dashboard, responsive, themes, reduced motion | FR-13–17 | 9 | `theme.test.ts`, `motion.test.tsx`, `App.reducedMotion.test.tsx` (OS preference via matchMedia, mutation-checked), theme flow in `DashboardPage.test.tsx`; manual viewport check pending | Done (Phase 9; manual check pending) |
-| E5 | Firebase Hosting config and scripts | FR-18, FR-23, FR-24 | 11 | Config + validator | Pending |
+| E5 | Firebase Hosting config and scripts | FR-18, FR-23, FR-24 | 11 | `firebase.json`, `.firebaserc`, pinned `firebase-tools` 15.38.1, `validate:deploy-env` (placeholder/HTTP/localhost rejected, HTTPS accepted; 8 unit tests), `pnpm run deploy`; config verified in the Hosting emulator on Linux. Real deploy pending approval | Done (Phase 11; deploy not performed) |
 | E6 | Configurable API URL / env modes / HTTPS | FR-19–21 | 7 | `apiUrl.test.ts`, `environment.test.ts` (HTTPS-or-loopback, normalization, timeout range, aggregated errors); `.env`, `.env.development`, `.env.production`, `.env.example`; `ConfigurationError` screen | Done (Phase 7) |
-| E7 | SPA routing | FR-22 | 10–11 | Nginx: deep route `/city/bogor` → app shell (200, no-cache); missing asset/file → 404 (Phase 10). Firebase rewrite: Phase 11 | In progress (Nginx done) |
+| E7 | SPA routing | FR-22 | 10–11 | Nginx (Phase 10) and Firebase emulator (Phase 11): deep route `/city/bogor` → app shell (200, no-cache); missing asset/file → 404 | Done (Phase 11) |
 | E8 | CORS policy and tests | FR-21, FR-25 | 5–6 | `CorsTests` (7 allowed origins, denied/look-alike, method/header limits, errors 400/404/500/503, Location exposed, override) | Done (Phase 6) |
 | E9 | Independent Dockerfiles | FR-26 | 10 | `docker build ./Backend` and `docker build ./Frontend` both succeed; non-root (uid 1654 / 101); health checks healthy; `docker run` smoke checks (health, CORS, 503 without key, SPA fallback, immutable assets, 404s) | Done (Phase 10) |
 | E10 | Docker Compose | FR-27 | 10 | `docker compose up --build --wait` on 5080/3000; preflight + POST 201 + GET by `Location` from origin :3000; restart shows ephemeral data; `down` clean | Done (Phase 10) |

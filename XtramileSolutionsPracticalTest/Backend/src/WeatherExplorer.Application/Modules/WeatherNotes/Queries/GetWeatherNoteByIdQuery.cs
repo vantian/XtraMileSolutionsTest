@@ -1,10 +1,10 @@
 using FluentValidation;
 using Mediator;
-using WeatherExplorer.Api.Application.Common.Exceptions;
-using WeatherExplorer.Api.Application.Modules.WeatherNotes.Dtos;
-using WeatherExplorer.Api.Application.Modules.WeatherNotes.Repositories;
+using WeatherExplorer.Application.Common.Exceptions;
+using WeatherExplorer.Application.Modules.WeatherNotes.Dtos;
+using WeatherExplorer.Application.Modules.WeatherNotes.Repositories;
 
-namespace WeatherExplorer.Api.Application.Modules.WeatherNotes.Queries;
+namespace WeatherExplorer.Application.Modules.WeatherNotes.Queries;
 
 /// <summary>Query behind <c>GET /api/weather/notes/{id}</c>; the target of the 201 <c>Location</c> header (FR-08).</summary>
 /// <param name="Id">Note identifier.</param>

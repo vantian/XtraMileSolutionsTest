@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Options;
 
-namespace WeatherExplorer.Api.Presentation.Options;
+namespace WeatherExplorer.Api.Options;
 
 /// <summary>
 /// <c>Cors</c> configuration section: the explicit list of browser origins allowed to call the API.

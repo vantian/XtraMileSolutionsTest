@@ -2,16 +2,16 @@ using Mediator;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
-using WeatherExplorer.Api.Application;
-using WeatherExplorer.Api.Application.Modules.Countries.Services;
-using WeatherExplorer.Api.Application.Modules.Weather.Services;
-using WeatherExplorer.Api.Application.Modules.WeatherNotes.Commands;
-using WeatherExplorer.Api.Application.Modules.WeatherNotes.Queries;
-using WeatherExplorer.Api.Application.Modules.WeatherNotes.Repositories;
-using WeatherExplorer.Api.Infrastructure;
-using WeatherExplorer.Api.Infrastructure.Options;
-using WeatherExplorer.Api.Infrastructure.Persistence;
-using WeatherExplorer.Api.Infrastructure.Services;
+using WeatherExplorer.Application;
+using WeatherExplorer.Application.Modules.Countries.Services;
+using WeatherExplorer.Application.Modules.Weather.Services;
+using WeatherExplorer.Application.Modules.WeatherNotes.Commands;
+using WeatherExplorer.Application.Modules.WeatherNotes.Queries;
+using WeatherExplorer.Application.Modules.WeatherNotes.Repositories;
+using WeatherExplorer.Infrastructure;
+using WeatherExplorer.Infrastructure.Options;
+using WeatherExplorer.Infrastructure.Persistence;
+using WeatherExplorer.Infrastructure.Services;
 
 namespace WeatherExplorer.UnitTests.Infrastructure;
 
@@ -93,7 +93,7 @@ public sealed class InfrastructureRegistrationTests : IAsyncDisposable
 
         // Assert
         Assert.Equal("Persisted across scopes", note.Note);
-        Assert.IsType<Api.Infrastructure.Repositories.WeatherNoteRepository>(readScope.ServiceProvider.GetRequiredService<IWeatherNoteRepository>());
+        Assert.IsType<global::WeatherExplorer.Infrastructure.Repositories.WeatherNoteRepository>(readScope.ServiceProvider.GetRequiredService<IWeatherNoteRepository>());
     }
 
     /// <inheritdoc />

@@ -2,8 +2,8 @@ using System.Net;
 using System.Text;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
-using WeatherExplorer.Api.Infrastructure.Options;
-using WeatherExplorer.Api.Infrastructure.Persistence;
+using WeatherExplorer.Infrastructure.Options;
+using WeatherExplorer.Infrastructure.Persistence;
 
 namespace WeatherExplorer.UnitTests.Infrastructure;
 

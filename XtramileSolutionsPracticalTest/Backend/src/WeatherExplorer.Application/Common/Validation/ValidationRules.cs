@@ -1,7 +1,7 @@
 using FluentValidation;
-using WeatherExplorer.Api.Domain.ValueObjects;
+using WeatherExplorer.Domain.ValueObjects;
 
-namespace WeatherExplorer.Api.Application.Common.Validation;
+namespace WeatherExplorer.Application.Common.Validation;
 
 /// <summary>
 /// Reusable FluentValidation rules so every request applies identical country-code and text rules,

@@ -1,7 +1,7 @@
 using FluentValidation;
 using Mediator;
 
-namespace WeatherExplorer.Api.Application.Common.Behaviors;
+namespace WeatherExplorer.Application.Common.Behaviors;
 
 /// <summary>
 /// Centralized validation step in the Mediator pipeline: every command and query passes through here before its handler.

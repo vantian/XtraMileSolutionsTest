@@ -1,15 +1,15 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Http.Resilience;
 using Microsoft.Extensions.Options;
-using WeatherExplorer.Api.Application.Modules.Countries.Services;
-using WeatherExplorer.Api.Application.Modules.Weather.Services;
-using WeatherExplorer.Api.Application.Modules.WeatherNotes.Repositories;
-using WeatherExplorer.Api.Infrastructure.Options;
-using WeatherExplorer.Api.Infrastructure.Persistence;
-using WeatherExplorer.Api.Infrastructure.Repositories;
-using WeatherExplorer.Api.Infrastructure.Services;
+using WeatherExplorer.Application.Modules.Countries.Services;
+using WeatherExplorer.Application.Modules.Weather.Services;
+using WeatherExplorer.Application.Modules.WeatherNotes.Repositories;
+using WeatherExplorer.Infrastructure.Options;
+using WeatherExplorer.Infrastructure.Persistence;
+using WeatherExplorer.Infrastructure.Repositories;
+using WeatherExplorer.Infrastructure.Services;
 
-namespace WeatherExplorer.Api.Infrastructure;
+namespace WeatherExplorer.Infrastructure;
 
 /// <summary>Registers Infrastructure implementations of the Application interfaces.</summary>
 public static class DependencyInjection
