@@ -165,9 +165,26 @@ Companion to `docs/PRD.md` (v1.3) and `AGENTS.md`. Phases run one at a time. A p
 
 ## Phase 7 — Frontend foundation
 
-**Tasks:** scaffold Vite React-TS with pnpm (pin `packageManager`); strict tsconfig; ESLint; Tailwind v4 via `@tailwindcss/vite` with theme tokens in `src/styles`; Motion and Lucide; `src/config/environment.ts` (typed validation, HTTPS-or-loopback rule, trailing-slash normalization); `src/api/httpClient.ts` (Axios, timeout, `withCredentials: false`, ProblemDetails error normalization); `.env*` files; Vite port 5173 strictPort and preview 4173; Vitest + RTL setup; shared components (Select, Button, Card, Skeleton, Toast, ErrorState, EmptyState).
+**Tasks:** scaffold Vite React-TS with pnpm (pin `packageManager`); strict tsconfig; linting (oxlint, see D-14); Tailwind v4 via `@tailwindcss/vite` with theme tokens in `src/styles`; Motion and Lucide; `src/config/environment.ts` (typed validation, HTTPS-or-loopback rule, trailing-slash normalization); `src/api/httpClient.ts` (Axios, timeout, `withCredentials: false`, ProblemDetails error normalization); `.env*` files; Vite port 5173 strictPort and preview 4173; Vitest + RTL setup; shared components (Select, Button, Card, Skeleton, Toast, ErrorState, EmptyState).
 
 **Acceptance:** `pnpm install --frozen-lockfile`, `pnpm lint`, `pnpm test` and `pnpm build` all pass.
+
+**Status:** Done.
+
+**Evidence (2026-12-10)**
+- **Scaffold:** `pnpm create vite@9.4.0 --template react-ts`. Node 24.23.0, pnpm 11.8.0 (`packageManager` pinned), dependencies pinned to exact versions.
+- **Lint:** the current template ships **oxlint** (with jsx-a11y and vitest plugins), not ESLint, so oxlint is kept (PRD D-14). `pnpm lint` (`oxlint --deny-warnings`) reports 0 problems. One rule (`prefer-tag-over-role`) is suppressed inline on the toast live region, with the reason in a comment.
+- **Config:**
+  - `src/config/environment.ts` gives typed values. It requires HTTPS unless the host is loopback, rejects credentials, query strings and fragments, trims trailing slashes, and checks the timeout is between 1000 and 120000 ms. It collects every problem into one `EnvironmentError`.
+  - `main.tsx` shows `ConfigurationError` instead of a blank page.
+  - `apiUrl.ts` stays free of Vite APIs so the Phase 11 deploy validator can import it.
+- **HTTP client:** one lazy Axios instance (`withCredentials: false`). Failures are normalized to `ApiError` (kinds network, timeout, http, canceled), with the ProblemDetails `detail`, field errors and traceId.
+- **Shared components:**
+  - Button, Card, SelectField (native, labelled), Skeleton, ErrorState with retry, EmptyState, and a ToastProvider (`aria-live` region with tone-based auto-dismiss).
+  - AppLayout and a placeholder DashboardPage.
+- **Tests:** `pnpm test` gives 4 files and 44 passed, 0 failed. They cover URL and environment validation, HTTP error mapping (ProblemDetails, status fallbacks, network, timeout, cancellation), params and body, `withCredentials`, and the shared components and toasts (using fake timers). The network is mocked through a swapped Axios adapter (`src/test/mockApi.ts`); no real requests are made.
+- **Build:** `pnpm build` (`tsc -b` with strict settings, `exactOptionalPropertyTypes` and `noUncheckedIndexedAccess`, then `vite build`) succeeds: JS 229.6 kB (72.7 kB gzip), CSS 13.0 kB.
+- **Install:** `pnpm install --frozen-lockfile` is up to date.
 
 ## Phase 8 — Frontend features
 
@@ -181,6 +198,27 @@ Companion to `docs/PRD.md` (v1.3) and `AGENTS.md`. Phases run one at a time. A p
 **Tests:** selection flow, cancelling a stale request, metrics rendering, note submit success/failure, retry.
 
 **Acceptance:** lint, tests and build pass, and a manual run against the local backend works.
+
+**Status:** Done (one manual check is still outstanding; see the end of the evidence).
+
+**Evidence (2026-12-10)**
+- **Shared hook:** `src/hooks/useAsyncResource.ts` gives every load its own `AbortController`. Changing the key, retrying or unmounting aborts the old request. Results are stored only when they were not aborted, and they are tagged with their key and attempt, so a stale response can never show for the current selection. `idle` and `loading` are worked out during render (this satisfies oxlint's `set-state-in-effect` rule). During a refresh, the same key's data stays visible.
+- **Features:** each of `features/locations`, `features/weather` and `features/weather-notes` has `types`, `api`, `hooks` and `components`.
+  - Changing the country clears the city, which aborts the weather request and unmounts the notes panel.
+  - The city name is URL-encoded in the path, and `countryCode` is sent as a query parameter.
+  - `useCreateNote` blocks duplicate submits with a ref, which works before the re-render, and aborts on unmount.
+  - The note form checks the note before sending it (it must not be empty after trimming, and is at most 1000 characters). It shows the first field error returned by the server, and keeps the typed text when saving fails.
+- **States:** every view handles loading (skeletons), empty, error with retry, and success.
+- **Tests:** `pnpm test` gives 6 files and 61 passed, 0 failed, with the same result on 3 consecutive runs and no `act()` warnings. The flow tests in `DashboardPage.test.tsx` render the real page against the fake backend in `mockApi.ts`. They cover the selection flow, reset on country change, aborting a stale request, all metrics, the 503/504/network/500 errors with retry, and note validation, success, duplicate submit and failure. Number expectations follow the machine's locale, because this machine writes `17,8`.
+- **Lint/build:** `pnpm lint` reports 0 problems. `pnpm build` succeeds: JS 305.5 kB (99.5 kB gzip), CSS 14.8 kB.
+- **Live smoke test:** the backend ran on :5080 and `pnpm dev` on :5173, and I called the same routes the UI uses with `curl` and `Origin: http://localhost:5173`.
+  - Countries and cities: 200, with the CORS origin echoed.
+  - Weather with no key configured: 503 ProblemDetails with `detail` "Weather provider is not configured."
+  - POST preflight: 204, with GET,POST and Content-Type,Accept allowed.
+  - POST note: 201. POST with an unknown city: 400 with `errors.cityName`.
+  - GET notes: returns the saved note.
+  - All payloads match the frontend types.
+- **Not done:** a click-through in a real browser, and live weather data (it needs `OpenWeatherMap__ApiKey`).
 
 ## Phase 9 — Animated, responsive, accessible UI
 

@@ -30,15 +30,15 @@ Maps every requirement from the original assessment PDF (`docs/Practical Test .N
 | A20 | Payload: sky conditions (§2) | FR-05 | `skyCondition`, `description` | 3–4 | Handler test; provider mapping test | Done (Phase 4) |
 | A21 | Payload: temperature in °F and °C (§2) | FR-05 | `WeatherDto` | 3 | `GetWeatherQueryHandlerTests` (77 °F = 25 °C) | Done (Phase 3) |
 | A22 | Payload: dew point and relative humidity (§2) | FR-05 | `DewPointCalculator` | 2–4 | `DewPointCalculatorTests`; handler test; provider mapping test (humidity optional) | Done (Phase 4) |
-| A23 | Frontend: load countries into the Country dropdown (§3) | FR-13 | `features/locations` | 8 | RTL test | Pending |
-| A24 | Frontend: country selection populates City (§3) | FR-13 | `features/locations` | 8 | RTL test | Pending |
-| A25 | Frontend: city selection triggers weather and renders metrics (§3) | FR-13 | `features/weather` | 8 | RTL test | Pending |
-| A26 | Frontend: UI action executes POST with feedback (§3) | FR-13 | `features/weather-notes` | 8 | RTL test (success + error toast) | Pending |
+| A23 | Frontend: load countries into the Country dropdown (§3) | FR-13 | `features/locations` | 8 | `DashboardPage.test.tsx` ("loads countries, then cities…", countries error + retry) | Done (Phase 8) |
+| A24 | Frontend: country selection populates City (§3) | FR-13 | `features/locations` | 8 | `DashboardPage.test.tsx` (cities request per country; country change resets city/weather/notes; cities network error + retry) | Done (Phase 8) |
+| A25 | Frontend: city selection triggers weather and renders metrics (§3) | FR-13 | `features/weather` | 8 | `DashboardPage.test.tsx` (all metrics rendered, `countryCode` param, encoded city path, stale request aborted, 504 ProblemDetails + retry); `format.test.ts` | Done (Phase 8) |
+| A26 | Frontend: UI action executes POST with feedback (§3) | FR-13 | `features/weather-notes` | 8 | `DashboardPage.test.tsx` (local validation sends no request, trimmed POST + success toast + list refresh, duplicate submit → 1 POST, 400 field error + error toast keeps text, notes error + retry, empty state) | Done (Phase 8) |
 | A27 | Domain unit tests: freezing, boiling, negative (§4) | FR-10 | UnitTests | 2 | `TemperatureConverterTests` (32, 212, −40, 0, 98.6, absolute zero, invalid) | Done (Phase 2) |
 | A28 | Query handlers tested in isolation with mocks (§4) | FR-10 | UnitTests | 3 | `LocationQueryHandlerTests`, `GetWeatherQueryHandlerTests`, `WeatherNoteHandlerTests` (NSubstitute) | Done (Phase 3) |
 | A29 | Command handlers verify EF state changes and persistence (§4) | FR-10 | UnitTests | 4 | `WeatherNotePersistenceTests.CreateCommand_PersistsNote_VisibleFromFreshContext` (real SQLite) | Done (Phase 4) |
 | A30 | API endpoint / integration tests (§4) | FR-10 | IntegrationTests | 6 | 61 WebApplicationFactory tests (hosts, locations, weather, notes, CORS) | Done (Phase 6) |
-| A31 | All automated tests run offline (§4) | FR-10 | All tests | 6, 8 | Backend: every `HttpClient` primary handler intercepted (`ProviderHttpHandler` blocks by default); suite also passes with HTTP(S)_PROXY → 127.0.0.1:9. Frontend: Phase 8 | In progress (backend done) |
+| A31 | All automated tests run offline (§4) | FR-10 | All tests | 6, 8 | Backend: every `HttpClient` primary handler intercepted (`ProviderHttpHandler` blocks by default); suite also passes with HTTP(S)_PROXY → 127.0.0.1:9. Frontend: the shared Axios instance's adapter is replaced by `src/test/mockApi.ts` in every network test; unknown routes return 404 | Done (Phase 8) |
 | A32 | AI instructions file in the root (§5) | FR-12 | `AGENTS.md`, `CLAUDE.md` | 0 | File present | Done (planning step) |
 | A33 | AI file defines architecture, layer boundaries, CQRS patterns and naming (§5) | FR-12 | `AGENTS.md` §3–§8 | 0 | Review | Done (planning step) |
 | A34 | GitHub repo containing backend, frontend and tests (§6) | §3 | Repository | 1–12 | Repo layout | Pending |
@@ -55,9 +55,9 @@ Maps every requirement from the original assessment PDF (`docs/Practical Test .N
 | E3 | Manual `.http` files | FR-11 | 5 | `Http/Countries.http`, `Weather.http`, `WeatherNotes.http`, `Cors.http` | Done (Phase 5) |
 | E4 | Animated dashboard, responsive, themes, reduced motion | FR-13–17 | 9 | RTL tests + manual | Pending |
 | E5 | Firebase Hosting config and scripts | FR-18, FR-23, FR-24 | 11 | Config + validator | Pending |
-| E6 | Configurable API URL / env modes / HTTPS | FR-19–21 | 7 | Environment tests | Pending |
+| E6 | Configurable API URL / env modes / HTTPS | FR-19–21 | 7 | `apiUrl.test.ts`, `environment.test.ts` (HTTPS-or-loopback, normalization, timeout range, aggregated errors); `.env`, `.env.development`, `.env.production`, `.env.example`; `ConfigurationError` screen | Done (Phase 7) |
 | E7 | SPA routing | FR-22 | 10–11 | Nginx/Firebase checks | Pending |
 | E8 | CORS policy and tests | FR-21, FR-25 | 5–6 | `CorsTests` (7 allowed origins, denied/look-alike, method/header limits, errors 400/404/500/503, Location exposed, override) | Done (Phase 6) |
 | E9 | Independent Dockerfiles | FR-26 | 10 | Image builds | Pending |
 | E10 | Docker Compose | FR-27 | 10 | `docker compose up` smoke | Pending |
-| E11 | CountriesNow provider, Motion, Lucide, frontend tests | §2 | 4, 8–9 | Tests | Pending |
+| E11 | CountriesNow provider, Motion, Lucide, frontend tests | §2 | 4, 8–9 | CountriesNow: Phase 4 tests; Lucide icons and frontend tests (61) in Phase 8; Motion pending Phase 9 | In progress |
