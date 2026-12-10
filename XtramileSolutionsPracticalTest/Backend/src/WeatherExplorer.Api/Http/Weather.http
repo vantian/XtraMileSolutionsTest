@@ -1,0 +1,25 @@
+# Manual requests for current weather.
+# Requires a real OpenWeatherMap key at runtime, e.g. PowerShell: $env:OpenWeatherMap__ApiKey = "<key>"
+# With the committed placeholder key the API answers 503 "Weather provider is not configured." without calling the provider.
+@baseUrl = http://localhost:5080
+
+### Current weather — expect 200 with all metrics:
+### cityName, countryCode, countryName, observedAtUtc, temperatureFahrenheit, temperatureCelsius, windSpeedKmh,
+### windDirectionDegrees, windDirection, visibilityMeters, pressureHpa, skyCondition, description,
+### dewPointCelsius (+ dewPointIsEstimated), relativeHumidity, feelsLikeCelsius, isDaytime
+GET {{baseUrl}}/api/weather/Bogor?countryCode=ID
+
+### City names with spaces/diacritics are URL-encoded — expect 200
+GET {{baseUrl}}/api/weather/S%C3%A3o%20Paulo?countryCode=BR
+
+### Missing countryCode — expect 400 with errors.countryCode (required to disambiguate city names)
+GET {{baseUrl}}/api/weather/Bogor
+
+### Invalid countryCode — expect 400
+GET {{baseUrl}}/api/weather/Bogor?countryCode=IDN
+
+### Unknown country — expect 404
+GET {{baseUrl}}/api/weather/Bogor?countryCode=ZZ
+
+### City unknown to the provider — expect 404
+GET {{baseUrl}}/api/weather/Atlantisxyz?countryCode=ID

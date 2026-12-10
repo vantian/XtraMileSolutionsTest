@@ -1,0 +1,53 @@
+# Manual CORS checks. Browsers enforce CORS; these requests show the headers the API returns.
+# Allowed origins come from Cors:AllowedOrigins (override with e.g. Cors__AllowedOrigins__0=https://example.web.app).
+# A denied origin is NOT answered with 403: the response simply lacks Access-Control-Allow-Origin, and the browser blocks it.
+# CORS is not authentication — non-browser clients ignore it.
+@baseUrl = http://localhost:5080
+
+### Preflight from Vite dev server — expect 204, Access-Control-Allow-Origin: http://localhost:5173,
+### Allow-Methods: GET,POST, Allow-Headers: Content-Type,Accept, Max-Age: 3600
+OPTIONS {{baseUrl}}/api/weather/notes
+Origin: http://localhost:5173
+Access-Control-Request-Method: POST
+Access-Control-Request-Headers: content-type
+
+### Preflight from the Docker frontend — expect 204 with Allow-Origin: http://localhost:3000
+OPTIONS {{baseUrl}}/api/weather/notes
+Origin: http://localhost:3000
+Access-Control-Request-Method: POST
+Access-Control-Request-Headers: content-type
+
+### Preflight from Firebase Hosting — expect 204 with Allow-Origin: https://vantian-xtramile-demo.web.app
+OPTIONS {{baseUrl}}/api/weather/notes
+Origin: https://vantian-xtramile-demo.web.app
+Access-Control-Request-Method: POST
+Access-Control-Request-Headers: content-type
+
+### Simple GET from the Firebase alternate domain — expect 200 with Allow-Origin echoed
+GET {{baseUrl}}/api/countries
+Origin: https://vantian-xtramile-demo.firebaseapp.com
+
+### Disallowed origin preflight — expect 204 WITHOUT Access-Control-Allow-Origin (browser blocks the call)
+OPTIONS {{baseUrl}}/api/weather/notes
+Origin: https://evil.example
+Access-Control-Request-Method: POST
+Access-Control-Request-Headers: content-type
+
+### Disallowed origin GET — expect normal response WITHOUT Access-Control-Allow-Origin
+GET {{baseUrl}}/api/countries
+Origin: https://evil.example
+
+### Error responses keep CORS headers so the browser can read the ProblemDetails — expect 400 with Allow-Origin
+POST {{baseUrl}}/api/weather/notes
+Origin: http://localhost:5173
+Content-Type: application/json
+
+{ "countryCode": "XXX", "cityName": "", "note": "" }
+
+### Preview server origin preflight (vite preview, port 4173) — expect 204 with Allow-Origin
+OPTIONS {{baseUrl}}/api/countries
+Origin: http://localhost:4173
+Access-Control-Request-Method: GET
+
+### Health
+GET {{baseUrl}}/health

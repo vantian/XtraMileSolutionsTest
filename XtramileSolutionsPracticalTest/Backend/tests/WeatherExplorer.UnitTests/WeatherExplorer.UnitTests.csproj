@@ -1,0 +1,24 @@
+<!--
+  Offline unit tests: Domain calculations, CQRS handlers with NSubstitute fakes,
+  validators, repositories on real SQLite in-memory, and providers via fake HttpMessageHandler.
+-->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="NSubstitute" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\WeatherExplorer.Api\WeatherExplorer.Api.csproj" />
+  </ItemGroup>
+</Project>

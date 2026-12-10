@@ -1,0 +1,242 @@
+# Weather Explorer — Implementation Plan
+
+Companion to `docs/PRD.md` (v1.3) and `AGENTS.md`. Phases run one at a time. A phase is complete only after its acceptance checks have actually passed, with the evidence recorded in `docs/REQUIREMENTS_TRACEABILITY.md`.
+
+**Status legend:** Pending · In progress · Done · Blocked
+
+| Phase | Title | Depends on | Status |
+|---|---|---|---|
+| 1 | Foundation | — | Done (2026-12-10) |
+| 2 | Domain | 1 | Done (2026-12-10) |
+| 3 | Application CQRS | 2 | Done (2026-12-10) |
+| 4 | Infrastructure | 3 | Done (2026-12-10) |
+| 5 | Presentation | 4 | Done (2026-12-10) |
+| 6 | Offline backend tests | 5 | Done (2026-12-10) |
+| 7 | Frontend foundation | 1 | Pending |
+| 8 | Frontend features | 5, 7 | Pending |
+| 9 | Animated UI | 8 | Pending |
+| 10 | Docker | 6, 9 | Pending |
+| 11 | Firebase | 9 | Pending |
+| 12 | QA and delivery | all | Pending |
+
+---
+
+## Phase 1 — Foundation
+
+**Tasks**
+- Check that the .NET 11 SDK is installed (`dotnet --list-sdks`) and that EF Core 11 Sqlite, Mediator.SourceGenerator/Abstractions, FluentValidation, Scalar, xUnit, NSubstitute and Microsoft.AspNetCore.Mvc.Testing support net11.0. Check that the `sdk:11.0`/`aspnet:11.0` container tags exist. Pin the verified versions and do not silently downgrade.
+- Create `Backend/` with `global.json`, `WeatherExplorer.slnx`, `Directory.Build.props` (nullable, implicit usings, TreatWarningsAsErrors for docs where practical), `Directory.Packages.props` (central package versions), `src/WeatherExplorer.Api`, `tests/WeatherExplorer.UnitTests` and `tests/WeatherExplorer.IntegrationTests`.
+- Create the empty layer folders, following PRD §3.
+- Root: `.editorconfig` (C# naming rules, file-scoped namespaces), `.gitignore`, and a README skeleton.
+- Check the Node LTS and pnpm versions. The Frontend scaffold is created in Phase 7.
+
+**Expected files:** `Backend/global.json`, `Backend/WeatherExplorer.slnx`, `Backend/Directory.Build.props`, `Backend/Directory.Packages.props`, the 3 csproj files, `.editorconfig`, `.gitignore`, `README.md`.
+
+**Acceptance:** `dotnet build` (from Backend) succeeds. `dotnet test` runs and exits 0. The versions are recorded in the README.
+
+**Risks:** .NET 11 or a package lacks net11.0 support. In that case stop and report; do not downgrade.
+
+**Evidence (2026-12-10)**
+- **SDK:** 11.0.101 is installed, and `global.json` pins it with latestPatch roll-forward.
+- **Packages:** every package has a stable net11.0-compatible release; the versions are in `Directory.Packages.props` and the README.
+- **Container tags:** `sdk:11.0.101`, `aspnet:11.0.1`, `node:24.13-alpine` and `nginxinc/nginx-unprivileged:1.29-alpine` were confirmed with `docker manifest inspect`.
+- **Build:** `dotnet build` succeeds with 0 warnings and 0 errors (TreatWarningsAsErrors, latest-recommended analyzers, XML docs required).
+- **Tests:** `dotnet test` exits 0 with 1 passed and 0 failed (`HostStartupTests.UnknownRoute_ReturnsNotFound`). The unit test project has no tests until Phase 2.
+- **Deviations:**
+  - xunit.v3 4.x needs Microsoft.Testing.Platform, so `global.json` opts in through `"test": {"runner": "Microsoft.Testing.Platform"}`, and `Microsoft.NET.Test.Sdk`/`xunit.runner.visualstudio` were removed.
+  - The empty layer folders are not created, because git does not track empty folders. They appear as each phase adds files.
+  - CA1707 is disabled under `Backend/tests/` so test names can follow the `Method_Scenario_Result` convention.
+- **Observed once:** the first `dotnet test` straight after a rebuild reported an MTP handshake mismatch (exit 12). The next two runs passed cleanly. If it recurs, run `dotnet build` and then `dotnet test --no-build`.
+
+## Phase 2 — Domain
+
+**Tasks**
+- `Domain/Entities/WeatherNote` (Id, CountryCode, CityName, Note, CreatedAtUtc, with a factory that enforces invariants).
+- `Domain/Services/TemperatureConverter` (°F→°C), `WindSpeedConverter` (mph→km/h), `WindDirectionResolver` (degrees→16-point compass) and `DewPointCalculator` (Magnus, a = 17.62 and b = 243.12 °C; null when humidity is missing or ≤ 0 or > 100).
+- Value objects where they help, e.g. `CountryCode` (two uppercase ASCII letters).
+
+**Tests:** conversion of 32, 212, -40, 0, 98.6 and fractional values; dew point at 100 % (equals temperature), at 0 %/invalid/missing (null), and at known reference points; wind conversion and compass boundaries; WeatherNote invariants.
+
+**Acceptance:** Domain has no `using` of ASP.NET, EF or third-party namespaces, and the unit tests pass.
+
+**Evidence (2026-12-10)**
+- **Domain code:** `WeatherNote` (GUID v7, UTC-only, trimmed and length-checked), the `CountryCode` value object, `TemperatureConverter`, `WindSpeedConverter`, `WindDirectionResolver` and `DewPointCalculator`.
+- **Build:** `dotnet build` has 0 warnings and 0 errors.
+- **Tests:** `dotnet test` exits 0 with 67 passed and 0 failed: 66 unit tests and 1 integration test.
+- **Boundary check:** `Architecture/DomainLayerTests` uses reflection to confirm Domain signatures reference only `System.*` and Domain types.
+- **Test correction:** one hand-computed dew point reference value (−5 °C, 80 %) was wrong. It was corrected to −7.9174 °C after checking the Magnus formula by hand; the code was unchanged.
+
+## Phase 3 — Application CQRS and validation
+
+**Tasks**
+- Interfaces: `ICountryService`, `IWeatherService` (returns a provider-neutral imperial observation model) and `IWeatherNoteRepository` (`AddAsync`, `SaveChangesAsync`, or an explicit `AddAndSaveAsync`; `GetByIdAsync`; `ListAsync(countryCode, cityName)`).
+- Modules:
+  - Countries: `GetCountriesQuery`.
+  - Cities: `GetCitiesQuery`.
+  - Weather: `GetWeatherQuery(cityName, countryCode)` and `WeatherDto`.
+  - WeatherNotes: `CreateWeatherNoteCommand`, `GetWeatherNotesQuery` and `GetWeatherNoteByIdQuery`.
+- Validators: country code is two ASCII letters; city is trimmed, non-empty and at most 150 characters; note is trimmed, non-empty and at most 1000 characters. The create handler checks the country and city through `ICountryService`.
+- `Common/Behaviors/ValidationBehavior` (an `IPipelineBehavior`). `Common/Exceptions`: `ValidationException` mapping, `NotFoundException`, `UpstreamException` (malformed/unavailable/timeout variants).
+- Explicit mapping methods; `TimeProvider` for timestamps.
+
+**Tests:** query handlers with NSubstitute fakes; validator rule tests; pipeline behaviour short-circuits on invalid input.
+
+**Acceptance:** the unit tests pass, and Application references Domain only.
+
+**Evidence (2026-12-10)**
+- **Mediator 3.0.2:** the API was checked against the package DLL: `IQuery<T>`/`ICommand<T>`, `ValueTask` handlers, and `IPipelineBehavior` with a `(message, ct)` delegate. `AddApplication()` registers Mediator as scoped with `ValidationBehavior<,>` as the only pipeline behavior.
+- **Modules:** Countries, Cities, Weather and WeatherNotes, each with a query/command, handler, validator and DTOs. `ICountryService`, `IWeatherService` (a provider-neutral imperial `WeatherObservation`) and `IWeatherNoteRepository` (`AddAsync` commits).
+- **Exceptions:** `NotFoundException` (404) and `UpstreamServiceException` with `UpstreamFailureKind` (502/503/504). Validation uses FluentValidation's `ValidationException` (400).
+- **Build:** `dotnet build` has 0 warnings and 0 errors.
+- **Tests:** `dotnet test` exits 0 with 118 passed and 0 failed (117 unit, 1 integration).
+- **Mediator wiring:** `MediatorPipelineTests` builds the real source-generated container with `ValidateOnBuild` and `ValidateScopes`, and checks that the validation step runs before the handler.
+- **Boundary check:** `LayerDependencyTests` covers Domain and Application. A violation was injected temporarily (an Application type returning an ASP.NET `IResult`); the test failed as expected and the file was removed.
+- **Not wired yet:** `AddApplication()` is not called from `Program.cs` yet. It is wired in Phase 5, once the Infrastructure implementations exist, because the Development host's startup DI validation would otherwise fail.
+
+## Phase 4 — Infrastructure and persistence
+
+**Tasks**
+- `Persistence/WeatherExplorerDbContext`, `WeatherNoteConfiguration` (required columns, lengths, SQLite CHECK constraints, index on CountryCode+CityName), a `SqliteKeeperConnection` singleton (opened at startup, disposed at shutdown) and a schema initializer (`EnsureCreatedAsync` once).
+- `Repositories/WeatherNoteRepository`: every read uses `AsNoTracking()`; lists are ordered newest first.
+- `Services/CountriesNowCountryService`: first verify the live API contract manually. It maps ISO-2 codes and names, sorts and deduplicates, and caches successes only (`IMemoryCache`).
+- `Services/OpenWeatherMapWeatherService`: a typed HttpClient with `units=imperial`, URL-encoded `q={city},{countryCode}`, a timeout and transient retry for GET only, maps errors to 502/503/504 exceptions, and redacts the key.
+- `Options/*` with `ValidateOnStart` data annotations.
+
+**Tests:** repository tests against real SQLite in-memory (unique DB name) that verify data with a fresh context; provider tests through a fake `HttpMessageHandler` (mapping, units, 404, 429, 5xx, timeout, malformed JSON, cache-only-success).
+
+**Acceptance:** the tests pass offline, and no `IQueryable` leaves Infrastructure.
+
+**Evidence (2026-12-10)**
+- **CountriesNow contract (checked manually):** `GET api/v0.1/countries` returns `{error,msg,data:[{iso2,iso3,country,cities[]}]}` for 227 countries in about 970 KB. The codes are clean and unique, Bogor and Boston are both listed, six countries have no cities, and an unknown path returns a 404 with `error:true`. One cached request serves both countries and cities, and only successful responses are cached.
+- **OpenWeatherMap:** implemented against the documented Current Weather contract with `units=imperial`. No API key was available, so **the live smoke test is still pending**.
+- **Persistence:**
+  - `SqliteKeeperConnection` is a singleton that keeps the database alive. `WeatherExplorerDbContext` is scoped and `DatabaseInitializer` calls `EnsureCreatedAsync` once.
+  - `WeatherNoteConfiguration` adds CHECK constraints, uses NOCASE matching for city names, has a UTC value converter, and indexes (CountryCode, CityName, CreatedAtUtc).
+  - `WeatherNoteRepository` uses `AsNoTracking` for every read.
+- **Resilience:** the standard resilience handler is configured with the attempt timeout from config, a total timeout of twice that, and one retry. The OpenWeatherMap client's default HTTP logging is removed because request URIs contain the API key.
+- **Build:** `dotnet build` has 0 warnings and 0 errors.
+- **Tests:** `dotnet test` exits 0 with 162 passed and 0 failed. All of them are offline: they use a fake `HttpMessageHandler`, real SQLite in-memory databases with unique names, and `.invalid` hosts in the DI test.
+
+## Phase 5 — Presentation
+
+**Tasks**
+- Endpoint groups: `CountryEndpoints`, `WeatherEndpoints` and `WeatherNoteEndpoints`, following the exact PRD §4 routes, plus `GET /health`.
+- `POST /api/weather/notes` returns `201` with a `Location` of `/api/weather/notes/{id}`.
+- A `GlobalExceptionHandler` (`IExceptionHandler`) with `AddProblemDetails`, mapping each exception type to its status code.
+- `CorsOptions` (validated), `FrontendCorsPolicy`, and middleware in the order `UseExceptionHandler` → `UseRouting` → `UseCors` → endpoints.
+- OpenAPI + Scalar in Development; no HTTPS redirection.
+- `Program.cs` calls only composition extensions.
+- `Http/Countries.http`, `Weather.http`, `WeatherNotes.http` and `Cors.http` (success, invalid, not found, create→get, allowed/disallowed origins, OPTIONS preflight, /health).
+
+**Acceptance:** `dotnet build` succeeds, the app starts on `http://localhost:5080`, and `/health` returns 200. A manual live smoke test runs only if an API key is available.
+
+**Evidence (2026-12-10)**
+- **Build and tests:** `dotnet build` has 0 warnings and `dotnet test` passes 163 of 163, including the new `LayerDependencyTests` rule for Presentation.Endpoints.
+- **Startup:** the app started on `http://localhost:5080`, `/health` returned 200 `Healthy`, `/openapi/v1.json` lists all 5 API paths, and `/scalar` returns 200.
+- **Live smoke matrix (curl, live CountriesNow):**
+  - Countries: 200.
+  - Cities: 200 for `id`, 400 for `IDN`, 404 for `ZZ`.
+  - Weather: 400 without `countryCode` and 503 "not configured" with the placeholder key.
+  - Routing: unknown route 404 and DELETE 405, both as ProblemDetails.
+  - Notes: POST 201 with `id` and relative `Location`; invalid input 400; malformed JSON 400; case-insensitive list 200; city without country 400; unknown ID 404.
+- **CORS checks:**
+  - Preflights are answered with 204, Max-Age 3600, methods GET,POST and headers Content-Type,Accept.
+  - Allowed origins (5173, 3000, web.app, firebaseapp.com) get `Access-Control-Allow-Origin`. A disallowed origin does not.
+  - 400 and 503 error responses keep their CORS headers.
+  - The `Cors__AllowedOrigins__0` environment override works (it replaces index 0 only).
+  - `*` stops startup with an `OptionsValidationException`.
+- **No key leak:** the run log contains no `appid` or key text.
+- **Still pending:** the live weather 200 needs an OpenWeatherMap key.
+
+## Phase 6 — Offline backend test suite
+
+**Tasks:** WebApplicationFactory integration tests with every provider replaced and a unique SQLite DB per factory. They cover routes, status codes, ProblemDetails shape, validation errors, persistence (create then get), 404s, provider failure mapping, CORS (localhost, Docker :3000 and Firebase origins; a disallowed origin; GET and POST preflight; CORS headers on error responses; config override), and architecture boundary tests (namespace dependency checks by reflection).
+
+**Acceptance:** `dotnet test` passes with the network disabled or unreachable, and the results are recorded.
+
+**Evidence (2026-12-10)**
+- **Results:** `dotnet test` exits 0 with 224 passed and 0 failed: 163 unit and 61 integration tests, in about 5 s.
+- **Offline proof:** the same suite passes with `HTTP_PROXY`/`HTTPS_PROXY`/`ALL_PROXY` pointed at `http://127.0.0.1:9`, so any real outbound request would fail.
+- **Test host:** `WeatherApiFactory` boots the real `Program` in the `Testing` environment with `ValidateOnBuild` and `ValidateScopes` on and a unique SQLite database per factory. It replaces the primary handler of every `HttpClient` with `ProviderHttpHandler`, which refuses requests by default, and swaps in fake providers. The weather success test runs the real OpenWeatherMap adapter over a fake HTTP response.
+- **Coverage:** health, 404/405 ProblemDetails, interception of real provider calls (503), and startup failure on invalid configuration (CORS `*` and paths, zero timeout, empty connection string). Locations: 200/400/404/502/503/504/500 with no secret leak. Weather: every metric end to end, provider 404, placeholder key returning 503 with no call, validation, and gateway statuses. Notes: 201 + relative `Location` + GET, a fresh-DbContext persistence check, filter and order, per-field 400s, lengths, malformed JSON 400, wrong content type 415, and 404. CORS: 7 allowed origins, denied and look-alike origins, method and header limits, CORS headers on 400/404/500/503, exposed `Location`, and the index override.
+- **Test fixes (no product change):**
+  - ASP.NET Core still echoes `Allow-Origin` on a preflight that asks for an unlisted method or header, and lets the browser enforce the published lists. The test now checks those lists instead.
+  - A zero timeout invalidates two option sets at once, so the host throws an `AggregateException` of validation failures. The test now accepts both a single and an aggregated failure.
+
+## Phase 7 — Frontend foundation
+
+**Tasks:** scaffold Vite React-TS with pnpm (pin `packageManager`); strict tsconfig; ESLint; Tailwind v4 via `@tailwindcss/vite` with theme tokens in `src/styles`; Motion and Lucide; `src/config/environment.ts` (typed validation, HTTPS-or-loopback rule, trailing-slash normalization); `src/api/httpClient.ts` (Axios, timeout, `withCredentials: false`, ProblemDetails error normalization); `.env*` files; Vite port 5173 strictPort and preview 4173; Vitest + RTL setup; shared components (Select, Button, Card, Skeleton, Toast, ErrorState, EmptyState).
+
+**Acceptance:** `pnpm install --frozen-lockfile`, `pnpm lint`, `pnpm test` and `pnpm build` all pass.
+
+## Phase 8 — Frontend features
+
+**Tasks:**
+- `features/locations` (country and city selects; country change resets the rest).
+- `features/weather` (fetches on city select and shows every metric).
+- `features/weather-notes` (validated form, duplicate-submit guard, toast, list refresh).
+- Hooks use AbortController and stale-response guards.
+- Every view has loading, empty, error and retry states.
+
+**Tests:** selection flow, cancelling a stale request, metrics rendering, note submit success/failure, retry.
+
+**Acceptance:** lint, tests and build pass, and a manual run against the local backend works.
+
+## Phase 9 — Animated, responsive, accessible UI
+
+**Tasks:**
+- Theme resolver (sunny/cloudy/rainy/night plus fallback) driven by the provider condition and day/night, with animated background transitions.
+- Animated icons, temperature number transitions, staggered metric cards, note list animations and toasts.
+- Mobile-first layout.
+- `MotionConfig reducedMotion="user"` plus a CSS `prefers-reduced-motion` override.
+
+**Tests:** theme resolution, and reduced motion disabling animation.
+
+**Acceptance:** lint, tests and build pass, with a manual check at mobile and desktop widths.
+
+## Phase 10 — Docker and Compose
+
+**Tasks:** `Backend/Dockerfile` and `.dockerignore`; `Frontend/Dockerfile`, `.dockerignore` and `nginx.conf`; root `compose.yaml`, following AGENTS.md §12. Health check: the backend uses a probe that does not need curl (e.g. a small `dotnet` health probe or a documented external check); the frontend uses Nginx `wget` if present in the image, otherwise a documented check.
+
+**Acceptance:**
+- Both images build independently.
+- `docker run` smoke tests pass: `/health`, SPA fallback, hashed asset cache headers, a 404 for a missing asset.
+- `docker compose up --build` works on ports 5080 and 3000, and a created note is retrievable.
+- If Docker is unavailable, report it.
+
+## Phase 11 — Firebase Hosting
+
+**Tasks:**
+- `firebase.json` (target `vantian-xtramile-demo`, public `dist`, rewrite `**` → `/index.html`, no-cache HTML, immutable `/assets/**`) and `.firebaserc` target mapping.
+- Pinned `firebase-tools` dev dependency.
+- `scripts/validate-deploy-env` (rejects placeholder or HTTP public URLs).
+- A `deploy` script, run with `pnpm run deploy`.
+- README guidance.
+
+**Acceptance:** the configuration validates (`firebase hosting:channel` and deploy run **only** with explicit approval), and the validator rejects bad URLs.
+
+## Phase 12 — QA and delivery
+
+**Tasks:**
+- Full backend and frontend build/lint/test.
+- Connectivity matrix: Vite dev, preview, Docker and Firebase origins against the local API.
+- README: architecture (Onion/Clean mapping, CQRS, Mediator substitution), setup, run, env config, HTTP files, tests, SQLite limits, Docker, Compose, Firebase, CORS troubleshooting, AI instructions file, and a section on what is required versus an enhancement.
+- Update the traceability statuses with evidence.
+- Record the pending items: Firebase project ID, production API URL, assessor acceptance and deployment status.
+
+**Acceptance:** the PRD Definition of Done is met, apart from items that are explicitly pending.
+
+---
+
+## Cross-cutting risks
+
+| Risk | Mitigation |
+|---|---|
+| .NET 11 / package compatibility | Verify in Phase 1; stop and report rather than downgrade |
+| Assessor may reject the Mediator substitution | Document clearly; the CQRS shape is the same, so a swap is mechanical |
+| CountriesNow outages or contract changes | Abstraction plus caching; offline tests use fakes; document the limits |
+| OpenWeatherMap key not available | Offline tests are unaffected; the manual smoke test is marked pending |
+| City name ambiguity | `countryCode` is required on the weather route (documented deviation) |
+| SQLite in-memory data loss | Documented; single replica |
+| Docker or Firebase CLI missing locally | Report it; do not fabricate results |
+| `pnpm deploy` is a built-in pnpm command | Use `pnpm run deploy` |
