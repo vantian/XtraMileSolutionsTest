@@ -1,0 +1,31 @@
+# .NET build output
+bin/
+obj/
+TestResults/
+*.user
+*.suo
+.vs/
+
+# Node / Vite
+node_modules/
+dist/
+coverage/
+*.local
+.pnpm-store/
+
+# Firebase CLI cache
+.firebase/
+firebase-debug.log*
+
+# Editors and OS
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Local-only environment overrides (committed .env* files hold public, non-secret config only)
+.env.*.local
+# Root .env is read by Docker Compose and may hold OPENWEATHERMAP_API_KEY: never commit it.
+/.env
+
+.fake

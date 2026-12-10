@@ -1,0 +1,44 @@
+@HostAddress = http://localhost:5108
+
+### OpenAPI document
+GET {{HostAddress}}/openapi/v1.json
+Accept: application/json
+
+### Countries
+GET {{HostAddress}}/api/countries
+Accept: application/json
+
+### Cities of Indonesia
+# @name idnCities
+GET {{HostAddress}}/api/countries/IDN/cities
+Accept: application/json
+
+### Cities of Australia
+GET {{HostAddress}}/api/countries/AUS/cities
+Accept: application/json
+
+### Weather - Jakarta
+GET {{HostAddress}}/api/weather/Jakarta
+Accept: application/json
+
+### Weather - Sydney
+GET {{HostAddress}}/api/weather/Sydney
+Accept: application/json
+
+### Weather note - create for first Indonesian city (201)
+# @name createNote
+POST {{HostAddress}}/api/weather/notes
+Content-Type: application/json
+
+{
+  "cityId": "{{idnCities.response.body.$[0].id}}",
+  "note": "Heavy rain in the afternoon, bring an umbrella."
+}
+
+### Weather note - get by id
+GET {{HostAddress}}/api/weather/notes/{{createNote.response.body.$.id}}
+Accept: application/json
+
+### Weather notes - list by city
+GET {{HostAddress}}/api/weather/notes?cityId={{idnCities.response.body.$[0].id}}
+Accept: application/json
