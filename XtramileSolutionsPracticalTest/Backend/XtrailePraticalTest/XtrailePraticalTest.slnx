@@ -3,4 +3,5 @@
   <Project Path="XtrailePraticalTest.Application/XtrailePraticalTest.Application.csproj" />
   <Project Path="XtrailePraticalTest.Domain/XtrailePraticalTest.Domain.csproj" />
   <Project Path="XtrailePraticalTest.Infrastructure/XtrailePraticalTest.Infrastructure.csproj" />
+  <Project Path="XtrailePraticalTest.Tests/XtrailePraticalTest.Tests.csproj" />
 </Solution>

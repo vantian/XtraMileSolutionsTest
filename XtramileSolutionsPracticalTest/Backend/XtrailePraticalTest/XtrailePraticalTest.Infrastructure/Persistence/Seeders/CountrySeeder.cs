@@ -6,11 +6,6 @@ using XtrailePraticalTest.Domain.Entities;
 
 namespace XtrailePraticalTest.Infrastructure.Persistence.Seeders;
 
-/// <summary>
-/// Seeds Indonesia, Australia and the USA with their cities from CountriesNow (<c>GET api/v0.1/countries</c>),
-/// which returns every country with its ISO-3 code and city list in one response.
-/// Runs only when the Countries table is empty, so restarts do not duplicate data.
-/// </summary>
 public sealed partial class CountrySeeder(HttpClient httpClient, AppDbContext dbContext, ILogger<CountrySeeder> logger) {
 
     private const string CountriesPath = "api/v0.1/countries";
@@ -46,7 +41,6 @@ public sealed partial class CountrySeeder(HttpClient httpClient, AppDbContext db
             var country = Country.Create(source.Iso3!.ToUpperInvariant(), source.Country!);
             dbContext.Countries.Add(country);
 
-            // The provider list can contain blanks and case-variant duplicates; the (CountryId, Name) index is unique.
             var cities = (source.Cities ?? [])
                 .Where(name => !string.IsNullOrWhiteSpace(name))
                 .Select(name => name!.Trim())
@@ -71,9 +65,7 @@ public sealed partial class CountrySeeder(HttpClient httpClient, AppDbContext db
     [LoggerMessage(Level = LogLevel.Information, Message = "Seeded {CountryCount} countries and {CityCount} cities")]
     private static partial void LogSeeded(ILogger logger, int countryCount, int cityCount);
 
-    /// <summary>Wire format: <c>{"error":false,"msg":"...","data":[...]}</c>.</summary>
     private sealed record CountriesNowResponse(bool Error, string? Msg, IReadOnlyList<CountriesNowCountry>? Data);
 
-    /// <summary>Wire format of one country: <c>{"iso2":"ID","iso3":"IDN","country":"Indonesia","cities":[...]}</c>.</summary>
     private sealed record CountriesNowCountry(string? Iso3, string? Country, IReadOnlyList<string?>? Cities);
 }

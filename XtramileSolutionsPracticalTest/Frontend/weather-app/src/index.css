@@ -1,0 +1,49 @@
+:root {
+  color-scheme: light dark;
+
+  --text: light-dark(#1f2328, #e6e6e6);
+  --muted: light-dark(#5f6670, #a0a6ad);
+  --background: light-dark(#f4f6f8, #15171a);
+  --surface: light-dark(#ffffff, #1f2226);
+  --border: light-dark(#d9dde2, #33373d);
+  --accent: light-dark(#1f6feb, #4c8dff);
+  --success: light-dark(#1a7f37, #3fb950);
+  --error: light-dark(#cf222e, #f85149);
+
+  font-family: system-ui, "Segoe UI", Roboto, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--background);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+h1,
+h2 {
+  margin: 0 0 0.5rem;
+  line-height: 1.2;
+}
+
+h1 {
+  font-size: 1.75rem;
+}
+
+h2 {
+  font-size: 1.25rem;
+}
+
+select,
+input,
+textarea,
+button {
+  font: inherit;
+}

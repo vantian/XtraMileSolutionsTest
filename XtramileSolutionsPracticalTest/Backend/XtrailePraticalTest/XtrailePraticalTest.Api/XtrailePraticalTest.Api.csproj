@@ -6,6 +6,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <UserSecretsId>d7a8745f-8d9d-4f01-82a8-8ab8601dfe11</UserSecretsId>
     <DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
+    <DockerfileFile>..\..\Dockerfile</DockerfileFile>
+    <DockerfileContext>..\..</DockerfileContext>
   </PropertyGroup>
 
   <ItemGroup>
@@ -15,6 +17,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\XtrailePraticalTest.Infrastructure\XtrailePraticalTest.Infrastructure.csproj" />
+    <ProjectReference Include="..\XtrailePraticalTest.Application\XtrailePraticalTest.Application.csproj" />
   </ItemGroup>
 
 </Project>

@@ -1,10 +1,8 @@
-using System;
-using System.Collections.Generic;
-using System.Text;
-
 namespace XtrailePraticalTest.Domain.Entities;
 
 public sealed class WeatherNote {
+    public const int MaxNoteLength = 500;
+
     public Guid Id { get; private set; }
 
     public Guid CityId { get; private set; }
@@ -21,17 +19,16 @@ public sealed class WeatherNote {
     }
 
     public static WeatherNote Create(Guid cityId, string note, DateTime createdAtUtc) {
-
         if (cityId == Guid.Empty) {
-            throw new ArgumentNullException(nameof(cityId));
+            throw new ArgumentException("City id is required.", nameof(cityId));
         }
 
-        note = note?.Trim() ?? throw new ArgumentNullException(nameof(note));
+        ArgumentException.ThrowIfNullOrWhiteSpace(note);
 
         if (createdAtUtc.Kind != DateTimeKind.Utc) {
             throw new ArgumentException("Creation time must be expressed in UTC.", nameof(createdAtUtc));
         }
 
-        return new WeatherNote (cityId, note, createdAtUtc);
+        return new WeatherNote(cityId, note.Trim(), createdAtUtc);
     }
 }

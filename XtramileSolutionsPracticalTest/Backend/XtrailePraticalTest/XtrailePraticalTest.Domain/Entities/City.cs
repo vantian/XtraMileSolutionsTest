@@ -1,10 +1,8 @@
-using System;
-using System.Collections.Generic;
-using System.Text;
-
 namespace XtrailePraticalTest.Domain.Entities;
 
 public sealed class City {
+    public const int MaxNameLength = 100;
+
     public Guid Id { get; private set; }
     public Guid CountryId { get; private set; }
     public string Name { get; private set; }

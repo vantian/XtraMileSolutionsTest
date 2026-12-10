@@ -1,0 +1,18 @@
+services:
+  backend:
+    build:
+      context: ./Backend
+    environment:
+      OpenWeatherMap__ApiKey: ${OPENWEATHERMAP_API_KEY:?Set OPENWEATHERMAP_API_KEY in the root .env file (see .env.example)}
+    ports:
+      - "5000:8080"
+
+  frontend:
+    build:
+      context: ./Frontend
+    environment:
+      API_URL: http://backend:8080
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
