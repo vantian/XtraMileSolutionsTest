@@ -29,3 +29,7 @@ Thumbs.db
 /.env
 
 .fake
+# Local SQLite database
+*.db
+*.db-shm
+*.db-wal

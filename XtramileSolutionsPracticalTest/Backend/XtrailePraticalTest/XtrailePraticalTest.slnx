@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="XtrailePraticalTest.Api/XtrailePraticalTest.Api.csproj" />
+  <Project Path="XtrailePraticalTest.Application/XtrailePraticalTest.Application.csproj" />
+  <Project Path="XtrailePraticalTest.Domain/XtrailePraticalTest.Domain.csproj" />
+  <Project Path="XtrailePraticalTest.Infrastructure/XtrailePraticalTest.Infrastructure.csproj" />
+</Solution>

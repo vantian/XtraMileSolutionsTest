@@ -1,0 +1,34 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="FluentValidation" Version="12.2.0" />
+    <PackageReference Include="FluentValidation.DependencyInjectionExtensions" Version="12.2.0" />
+    <PackageReference Include="Mediator.Abstractions" Version="3.0.2" />
+    <PackageReference Include="Mediator.SourceGenerator" Version="3.0.2">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\XtrailePraticalTest.Domain\XtrailePraticalTest.Domain.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Abstractions\" />
+    <Folder Include="Features\Country\DTOs\" />
+    <Folder Include="Features\Country\Mappers\" />
+    <Folder Include="Features\Country\Queries\" />
+    <Folder Include="Features\WeatherNote\Commands\" />
+    <Folder Include="Features\WeatherNote\DTOs\" />
+    <Folder Include="Features\WeatherNote\Mappers\" />
+    <Folder Include="Features\WeatherNote\Queries\" />
+  </ItemGroup>
+
+</Project>
