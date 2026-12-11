@@ -18,7 +18,7 @@ public static partial class DatabaseInitializer {
         try {
             await provider.GetRequiredService<CountrySeeder>().SeedAsync(cancellationToken);
         }
-        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or System.Text.Json.JsonException or InvalidOperationException) {
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException) {
             LogSeedFailed(provider.GetRequiredService<ILoggerFactory>().CreateLogger(nameof(DatabaseInitializer)), ex);
         }
     }

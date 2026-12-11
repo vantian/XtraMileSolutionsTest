@@ -34,7 +34,45 @@
 
 ## 1. Architecture overview
 
-_To be added._
+### Clean Architecture
+
+I chose Clean Architecture to separate business logic from infrastructure and presentation concerns. Each layer is separated into its own project to maintain clear responsibilities and dependency boundaries.
+
+The Domain layer is intentionally lightweight and has no external framework dependencies. Domain entities protect their business rules through self-validation, ensuring that entities are created in a valid state.
+
+The Application layer is organized by feature rather than grouping all commands, queries, and handlers into shared folders. This makes related business operations easier to locate, maintain, and extend as the application grows.
+
+The Infrastructure layer handles database persistence and external API integrations, while the API layer is responsible for HTTP routing, dependency registration, and response handling.
+
+### CQRS
+
+I use CQRS to separate read and write operations and keep each business operation focused on its own responsibility.
+
+I chose Mediator.SourceGenerator instead of MediatR because it provides a free, open-source implementation of the mediator pattern with compile-time source generation.
+
+API endpoints dispatch commands and queries through Mediator without directly accessing the database or external services. This reduces coupling and allows individual handlers to be tested independently.
+
+### Repository Pattern
+
+I use the Repository Pattern to separate data access from application logic. Repository interfaces are defined in the Application layer, while their implementations are located in the Infrastructure layer.
+
+This allows handlers to focus on business operations without depending directly on Entity Framework Core. It also makes dependencies easier to substitute during unit testing and allows persistence implementations to evolve independently.
+
+I prefer repositories with specific responsibilities rather than introducing unnecessary generic abstractions.
+
+### Validation and Error Handling
+
+FluentValidation is integrated into the Mediator pipeline to validate incoming commands and queries before they reach their handlers.
+
+This keeps input validation separate from business logic and avoids repeating validation code across API endpoints and handlers. Domain-level validation remains responsible for protecting business rules and entity consistency.
+
+I also implemented a custom Result Pattern to minimize the use of exceptions for expected business failures and provide consistent API responses.
+
+Expected failures, such as a city or weather note not being found, are returned explicitly through Result<T>. Exceptions are reserved for situations that require centralized exception handling, including validation exceptions and external service failures.
+
+Application results and handled exceptions are mapped to appropriate HTTP status codes and standardized ProblemDetails error responses.
+
+This approach makes business workflows more predictable, easier to read, and easier to debug.
 
 ---
 
@@ -136,4 +174,30 @@ Send **Cities of Indonesia** first. The weather note requests reuse the city id 
 
 ## 3. Notes
 
-_To be added: EF Core configuration, state management, design decisions, and AI prompt file configuration._
+### EF Core Configuration
+
+I chose EF Core with SQLite In-Memory to support relational database behavior without requiring a separate database server. Read-only queries use AsNoTracking() to reduce unnecessary tracking overhead. All stored data is reset when the application restarts.
+
+### Data and State Management
+
+Country and city data is loaded from the CountriesNow API during startup and stored locally to avoid repeated external API requests. For demonstration purposes, the dataset is limited to Indonesia, Australia, and the United States.
+
+Weather data is retrieved on demand from OpenWeatherMap, while weather notes are persisted through CQRS commands.
+
+The frontend uses React's built-in state management with useState and useEffect, as the application does not require a dedicated state management library.
+
+### Design Decisions
+
+Weather calculations: Temperature conversion is handled in the Domain layer. Dew point is estimated using the Magnus approximation.
+
+Lightweight frontend: I use React, TypeScript, and plain CSS to keep the frontend simple and focused on demonstrating API functionality. API modules are organized by feature, following a similar approach to the backend.
+
+Docker: Both applications are containerized to simplify setup and allow reviewers to run the application without installing additional development tools.
+
+### AI-Assisted Development
+
+I used Claude AI to review my code and architectural decisions, identify potential improvements, and assist with writing unit tests.
+
+The architecture, technology choices, and coding standards were defined by me. AGENTS.md provides development guidelines focused on architectural boundaries, code readability, maintainability, and traceable business logic.
+
+CLAUDE.md references AGENTS.md to maintain consistent development guidelines without duplicating instructions.

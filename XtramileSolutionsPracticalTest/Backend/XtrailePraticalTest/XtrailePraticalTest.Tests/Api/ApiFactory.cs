@@ -5,7 +5,6 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using XtrailePraticalTest.Application.Interfaces;
-using XtrailePraticalTest.Infrastructure.Persistence.Seeders;
 using XtrailePraticalTest.Infrastructure.Services;
 
 namespace XtrailePraticalTest.Tests.Api;
@@ -43,7 +42,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program> {
         builder.UseSetting("OpenWeatherMap:ApiKey", "test-key");
 
         builder.ConfigureTestServices(services => {
-            services.AddHttpClient<CountrySeeder>()
+            services.AddHttpClient<CountriesNowService>()
                 .ConfigurePrimaryHttpMessageHandler(() => new StubHttpHandler(_ => Json(HttpStatusCode.OK, CountriesJson)));
 
             services.AddHttpClient<IWeatherService, OpenWeatherMapService>()
