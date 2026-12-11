@@ -14,6 +14,7 @@ public static class DependencyInjection {
 
         services.AddValidatorsFromAssembly(typeof(DependencyInjection).Assembly, ServiceLifetime.Scoped);
         services.AddSingleton(TimeProvider.System);
+        services.AddMemoryCache();
 
         return services;
     }

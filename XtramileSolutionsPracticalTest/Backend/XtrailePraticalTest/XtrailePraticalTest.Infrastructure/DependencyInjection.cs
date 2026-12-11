@@ -25,10 +25,11 @@ public static class DependencyInjection {
 
         var countriesNowBaseUrl = configuration["CountriesNow:BaseUrl"]
             ?? throw new InvalidOperationException("'CountriesNow:BaseUrl' is not configured.");
-        services.AddHttpClient<CountrySeeder>(client => {
+        services.AddHttpClient<CountriesNowService>(client => {
             client.BaseAddress = new Uri(countriesNowBaseUrl);
             client.Timeout = TimeSpan.FromSeconds(CountriesNowTimeoutSeconds);
         });
+        services.AddScoped<CountrySeeder>();
 
         var openWeatherMapBaseUrl = configuration["OpenWeatherMap:BaseUrl"]
             ?? throw new InvalidOperationException("'OpenWeatherMap:BaseUrl' is not configured.");

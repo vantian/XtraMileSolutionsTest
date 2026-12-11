@@ -1,14 +1,14 @@
-using System.Net.Http.Json;
-using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using XtrailePraticalTest.Domain.Entities;
+using XtrailePraticalTest.Infrastructure.Services;
 
 namespace XtrailePraticalTest.Infrastructure.Persistence.Seeders;
 
-public sealed partial class CountrySeeder(HttpClient httpClient, AppDbContext dbContext, ILogger<CountrySeeder> logger) {
-
-    private const string CountriesPath = "api/v0.1/countries";
+public sealed partial class CountrySeeder(
+    CountriesNowService countriesNowService,
+    AppDbContext dbContext,
+    ILogger<CountrySeeder> logger) {
 
     private static readonly string[] _seedCountryCodes = ["IDN", "AUS", "USA"];
 
@@ -18,32 +18,24 @@ public sealed partial class CountrySeeder(HttpClient httpClient, AppDbContext db
             return;
         }
 
-        var payload = await httpClient.GetFromJsonAsync<CountriesNowResponse>(
-            CountriesPath, JsonSerializerOptions.Web, cancellationToken);
+        var providerCountries = await countriesNowService.GetCountriesAsync(cancellationToken);
 
-        if (payload is not { Error: false, Data: { Count: > 0 } data }) {
-            throw new InvalidOperationException("Country provider returned an error flag or an empty payload.");
-        }
-
-        var selected = data
-            .Where(c => !string.IsNullOrWhiteSpace(c.Iso3) && !string.IsNullOrWhiteSpace(c.Country))
-            .Where(c => _seedCountryCodes.Contains(c.Iso3!.Trim(), StringComparer.OrdinalIgnoreCase))
-            .DistinctBy(c => c.Iso3!.Trim().ToUpperInvariant())
+        var selectedCountries = providerCountries
+            .Where(c => _seedCountryCodes.Contains(c.Iso3))
+            .DistinctBy(c => c.Iso3)
             .ToList();
 
-        var missing = _seedCountryCodes.Except(selected.Select(c => c.Iso3!.Trim().ToUpperInvariant())).ToList();
-        if (missing.Count > 0) {
-            LogMissingCountries(logger, string.Join(", ", missing));
+        var missingCodes = _seedCountryCodes.Except(selectedCountries.Select(c => c.Iso3)).ToList();
+        if (missingCodes.Count > 0) {
+            LogMissingCountries(logger, string.Join(", ", missingCodes));
         }
 
         var cityCount = 0;
-        foreach (var source in selected) {
-            var country = Country.Create(source.Iso3!.ToUpperInvariant(), source.Country!);
+        foreach (var source in selectedCountries) {
+            var country = Country.Create(source.Iso3, source.Name);
             dbContext.Countries.Add(country);
 
-            var cities = (source.Cities ?? [])
-                .Where(name => !string.IsNullOrWhiteSpace(name))
-                .Select(name => name!.Trim())
+            var cities = source.Cities
                 .Distinct(StringComparer.OrdinalIgnoreCase)
                 .Select(name => City.Create(country.Id, name))
                 .ToList();
@@ -53,7 +45,7 @@ public sealed partial class CountrySeeder(HttpClient httpClient, AppDbContext db
         }
 
         await dbContext.SaveChangesAsync(cancellationToken);
-        LogSeeded(logger, selected.Count, cityCount);
+        LogSeeded(logger, selectedCountries.Count, cityCount);
     }
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Countries already seeded; skipping")]
@@ -64,8 +56,4 @@ public sealed partial class CountrySeeder(HttpClient httpClient, AppDbContext db
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Seeded {CountryCount} countries and {CityCount} cities")]
     private static partial void LogSeeded(ILogger logger, int countryCount, int cityCount);
-
-    private sealed record CountriesNowResponse(bool Error, string? Msg, IReadOnlyList<CountriesNowCountry>? Data);
-
-    private sealed record CountriesNowCountry(string? Iso3, string? Country, IReadOnlyList<string?>? Cities);
 }
